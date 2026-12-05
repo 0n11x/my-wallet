@@ -6,7 +6,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Accounts Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>₱</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>₱</text></svg>">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Accounts Dashboard","short_name":"Accounts","start_url":".","display":"standalone","background_color":"%2316a34a","theme_color":"%2316a34a","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://w3.org viewBox=%270 0 512 512%27><rect width=%27512%27 height=%27512%27 rx=%27110%27 fill=%27%2316a34a%27/><text x=%27256%27 y=%27345%27 font-size=%27280%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27bold%27>₱</text></svg>","sizes":"512x512","type":"image/svg+xml"}]}'>
+
 <style>
+
   :root {
     --bg-outer: #e5e5e5;
     --bg-app: #f4f4f6;
@@ -36,7 +41,18 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg-outer); display: flex; justify-content: center; min-height: 100vh; color: var(--text-main); }
-  .app-container { width: 100%; max-width: 414px; background: var(--bg-app); min-height: 100vh; padding: 18px 14px 80px; position: relative; transition: background 0.2s; }
+.app-container { width: 100%; max-width: 414px; background: #16a34a; min-height: 100vh; padding: 0; position: relative; display: flex; flex-direction: column; transition: background 0.2s; }
+body.dark-mode .app-container { background: #14532d; }
+
+
+  /* Top Zone (Header + Summary Card) */
+  .top-zone { padding: 16px 14px 18px; background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%); }
+  body.dark-mode .top-zone { background: linear-gradient(180deg, #15803d 0%, #14532d 100%); }
+
+
+  /* Bottom Separated Workspace Zone */
+  .bottom-zone { flex: 1; background: linear-gradient(180deg, #14532d 0%, #0f291e 100%); border-radius: 26px 26px 0 0; padding: 18px 14px 80px; box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12); }
+  body.dark-mode .bottom-zone { background: linear-gradient(180deg, #0b2918 0%, #090d16 100%); border-top: 1px solid #1e3a2f; }
 
   /* Header */
   .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; position: relative; }
@@ -56,7 +72,7 @@
   .dd-item:active { background: var(--bg-sub); }
 
   /* Summary Card */
-  .net-worth-card { background: var(--bg-card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 14px; }
+  .net-worth-card { background: var(--bg-card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 0; }
   .currency-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-col); }
   .split-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
   .split-val { font-size: 15px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
@@ -64,11 +80,17 @@
   .net-worth-row { display: flex; justify-content: space-between; align-items: center; }
   .net-worth-amount { font-size: 25px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
   .eye-btn { background: none; border: none; cursor: pointer; color: var(--text-main); padding: 4px; }
+  .eye-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .div-toggle-btn { background: none; border: 1px solid var(--border-col); color: var(--text-main); font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px; cursor: pointer; letter-spacing: 0.5px; display: none; }
+  .div-toggle-btn.active { background: #ff4d2a; color: #ffffff; border-color: #ff4d2a; }
 
-  /* 5-Tab Bar */
+  /* 5-Tab Bar & Complementary Bottom Zone Colors */
   .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 14px; }
-  .pill { background: var(--pill-bg); border: none; border-radius: 8px; padding: 8px 2px; font-size: 11px; font-weight: 700; color: var(--pill-text); cursor: pointer; text-align: center; }
-  .pill.active { background: var(--btn-dark); color: var(--btn-dark-text); }
+  .pill { background: rgba(255, 255, 255, 0.92); border: none; border-radius: 8px; padding: 8px 2px; font-size: 11px; font-weight: 700; color: #0f172a; cursor: pointer; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.12); }
+  .pill.active { background: #111827; color: #ffffff; border: 1.5px solid #34d399; }
+  .bottom-zone .section-hdr { color: #a7f3d0; }
+  .bottom-zone .reset-btn { background: rgba(255,255,255,0.12); color: #ecfdf5; border-color: rgba(255,255,255,0.25); }
+
 
  /* Stock Action Buttons (DragonFi Style) */
   .stock-actions-bar { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -113,10 +135,10 @@
   .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; margin-bottom: 2px; font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
   .reset-btn { background: none; border: 1px solid var(--border-col); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
 
-  /* Stocks Spreadsheet (DragonFi Theme) */
-  .stock-sheet-card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-col); border-left: 4px solid #ff4d2a; display: grid; grid-template-columns: 74px 1fr 1fr; overflow: hidden; cursor: pointer; box-shadow: 0 2px 6px rgba(255, 77, 42, 0.08); transition: transform 0.12s; }
+  /* Stocks Spreadsheet */
+  .stock-sheet-card { background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border-col); border-left: 4px solid #10b981; display: grid; grid-template-columns: 76px 1fr 1fr; overflow: hidden; cursor: pointer; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); transition: transform 0.12s; }
   .stock-sheet-card:active { transform: scale(0.99); }
-  .sheet-ticker { display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; color: #ffffff; background: linear-gradient(145deg, #111827, #1f2937); border-right: 2px solid #ff4d2a; padding: 8px 4px; letter-spacing: 0.4px; }
+  .sheet-ticker { display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; color: #ffffff; background: #10b981; padding: 8px 4px; letter-spacing: 0.4px; }
   .sheet-col { display: flex; flex-direction: column; border-right: 1px solid var(--border-col); }
   .sheet-col:last-child { border-right: none; }
   .sheet-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; font-size: 11.5px; border-bottom: 1px solid var(--border-col); }
@@ -156,57 +178,70 @@
 <body onclick="closeAllDropdowns(event)">
 
 <div class="app-container">
-  <div class="header">
-    <div class="header-left">
-      <button class="menu-btn" id="menuBtn" onclick="toggleDropdown('menuDropdown', event)">&#9776; Menu &#9662;</button>
-    </div>
-    <div class="header-right">
-      <div class="fx-box"><span>$1 = ₱</span><input type="number" step="0.01" id="usdRateInput" value="63.80" oninput="updateExchangeRate()"></div>
-      <button class="add-btn" id="addMenuBtn" onclick="toggleDropdown('addDropdown', event)">+ Add &#9662;</button>
+  <div class="top-zone">
+    <div class="header">
+      <div class="header-left">
+        <button class="menu-btn" id="menuBtn" onclick="toggleDropdown('menuDropdown', event)">☰ Menu ▾</button>
+      </div>
+      <div class="header-right">
+        <div class="fx-box"><span>$1 = ₱</span><input type="number" step="0.01" id="usdRateInput" value="63.80" oninput="updateExchangeRate()"></div>
+        <button class="add-btn" id="addMenuBtn" onclick="toggleDropdown('addDropdown', event)">+ Add ▾</button>
+      </div>
+
+      <div class="dropdown-menu left" id="menuDropdown">
+        <button class="dd-item" onclick="openEditWalletModal()">✎ Edit Wallet</button>
+        <button class="dd-item" id="themeToggleBtn" onclick="toggleDarkMode()">🌙 Night Mode</button>
+      </div>
+
+      <div class="dropdown-menu right" id="addDropdown">
+        <button class="dd-item" onclick="openFundModal()">+ Add Fund</button>
+        <button class="dd-item" onclick="openTransferModal()">⇄ Transfer</button>
+        <button class="dd-item" onclick="openNewAccountModal()">+ New Wallet / Savings</button>
+        <button class="dd-item" onclick="openCardModal()">+ Add Card / Debt</button>
+        <button class="dd-item" onclick="openExpenseModal()">+ Add Expense</button>
+      </div>
     </div>
 
-    <div class="dropdown-menu left" id="menuDropdown">
-      <button class="dd-item" onclick="openEditWalletModal()">&#9998; Edit Wallet</button>
-      <button class="dd-item" id="themeToggleBtn" onclick="toggleDarkMode()">&#127769; Night Mode</button>
-    </div>
-
-    <div class="dropdown-menu right" id="addDropdown">
-      <button class="dd-item" onclick="openFundModal()">+ Add Fund</button>
-      <button class="dd-item" onclick="openTransferModal()">&#8644; Transfer</button>
-      <button class="dd-item" onclick="openNewAccountModal()">+ New Wallet / Savings</button>
-      <button class="dd-item" onclick="openCardModal()">+ Add Card / Debt</button>
-      <button class="dd-item" onclick="openExpenseModal()">+ Add Expense</button>
+    <div class="net-worth-card">
+      <div class="currency-split" id="currencySplitRow">
+        <div><div class="split-label" id="splitLeftLbl">Total Peso</div><div class="split-val" id="totalPesoDisplay">₱0.00</div></div>
+        <div><div class="split-label" id="splitRightLbl">Total Dollar</div><div class="split-val" id="totalDollarDisplay">$0.00</div></div>
+      </div>
+      <div class="net-worth-label" id="netWorthLabel">Total Net Worth (Combined in PHP)</div>
+      <div class="net-worth-row">
+        <div>
+          <div class="net-worth-amount" id="netWorthDisplay">₱0.00</div>
+          <div id="divSplitSubtext" style="display:none; font-size:12px; font-weight:700; color:#10b981; margin-top:3px;"></div>
+        </div>
+        <div class="eye-col">
+          <button class="eye-btn" onclick="toggleBalances()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+          <button class="div-toggle-btn" id="divToggleBtn" onclick="toggleDivSplit()">DIV</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="net-worth-card">
-    <div class="currency-split" id="currencySplitRow">
-      <div><div class="split-label" id="splitLeftLbl">Total Peso</div><div class="split-val" id="totalPesoDisplay">₱0.00</div></div>
-      <div><div class="split-label" id="splitRightLbl">Total Dollar</div><div class="split-val" id="totalDollarDisplay">$0.00</div></div>
+  <div class="bottom-zone">
+    <div class="filters">
+      <button class="pill active" id="pill-ALL" onclick="setTab('ALL', this)">ALL</button>
+      <button class="pill" id="pill-STOCKS" onclick="setTab('STOCKS', this)">STOCKS</button>
+      <button class="pill" id="pill-CARD" onclick="setTab('CARD', this)">CARD</button>
+      <button class="pill" id="pill-EXPENSES" onclick="setTab('EXPENSES', this)">EXPENSES</button>
+      <button class="pill" id="pill-HISTORY" onclick="setTab('HISTORY', this)">HISTORY</button>
     </div>
-    <div class="net-worth-label" id="netWorthLabel">Total Net Worth (Combined in PHP)</div>
-    <div class="net-worth-row">
-      <div class="net-worth-amount" id="netWorthDisplay">₱0.00</div>
-      <button class="eye-btn" onclick="toggleBalances()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+
+    <div class="stock-actions-bar" id="stockActionsBar">
+      <button class="act-btn btn-buy" onclick="openTradeModal('BUY')">BUY</button>
+      <button class="act-btn btn-sell" onclick="openTradeModal('SELL')">SELL</button>
+      <button class="act-btn btn-div" onclick="openTradeModal('DIV')">DIVIDENDS</button>
+      <button class="act-btn" style="background:var(--bg-card);color:var(--text-main);border:1px solid var(--border-col);grid-column:span 2;" onclick="undoStockAction()">↺ UNDO</button>
+      <button class="act-btn" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;" onclick="resetStockData()">⚠ RESET</button>
     </div>
-  </div>
 
-  <div class="filters">
-    <button class="pill active" id="pill-ALL" onclick="setTab('ALL', this)">ALL</button>
-    <button class="pill" id="pill-STOCKS" onclick="setTab('STOCKS', this)">STOCKS</button>
-    <button class="pill" id="pill-CARD" onclick="setTab('CARD', this)">CARD</button>
-    <button class="pill" id="pill-EXPENSES" onclick="setTab('EXPENSES', this)">EXPENSES</button>
-    <button class="pill" id="pill-HISTORY" onclick="setTab('HISTORY', this)">HISTORY</button>
+    <div id="mainContent"></div>
   </div>
-
-  <div class="stock-actions-bar" id="stockActionsBar">
-    <button class="act-btn btn-buy" onclick="openTradeModal('BUY')">BUY</button>
-    <button class="act-btn btn-sell" onclick="openTradeModal('SELL')">SELL</button>
-    <button class="act-btn btn-div" onclick="openTradeModal('DIV')">DIVIDENDS</button>
-  </div>
-
-  <div id="mainContent"></div>
 </div>
+
 
 <div class="modal-overlay" id="editWalletModal" onclick="if(event.target.id==='editWalletModal')closeModals()">
   <div class="modal-sheet">
@@ -380,8 +415,54 @@
   let isDark = localStorage.getItem('dark_v7') === 'true';
   let currentTab = 'ALL';
   let isHidden = false;
+  let splitDivView = false;
+
+function toggleDivSplit() {
+  splitDivView = !splitDivView;
+  renderApp();
+}
   let expandedCardIdx = null;
   let dragSrcIdx = null;
+
+  let stockUndoStack = [];
+
+  function saveStockSnapshot() {
+    stockUndoStack.push(JSON.stringify({
+      stocks,
+      stockCash,
+      accounts,
+      historyLog
+    }));
+    if (stockUndoStack.length > 15) stockUndoStack.shift();
+  }
+
+  function undoStockAction() {
+    if (stockUndoStack.length === 0) return alert("Nothing to undo in Stocks yet.");
+    if (!confirm("WARNING: Undo your last Stock action (Buy, Sell, Dividend, or Stock Transfer)?")) return;
+    const prev = JSON.parse(stockUndoStack.pop());
+    stocks = prev.stocks;
+    stockCash = prev.stockCash;
+    accounts = prev.accounts;
+    historyLog = prev.historyLog;
+    renderApp();
+  }
+
+  function resetStockData() {
+    if (!confirm("WARNING: This will reset all stock Average Prices, Quantities, and Dividends to 0 and move your Total Investment back into Remaining Fund.\n\nAre you sure you want to continue?")) return;
+    saveStockSnapshot();
+    const currentStockCost = stocks.reduce((sum, s) => sum + (s.avgPrice * s.qty), 0);
+    stockCash = Number((stockCash + currentStockCost).toFixed(2));
+    stocks.forEach(s => {
+      s.avgPrice = 0;
+      s.qty = 0;
+      s.div = 0;
+      s.totalDiv = 0;
+    });
+    logTx('RESET STK', 'hb-red', 'Stocks Portfolio', 'Zeroed positions; moved funds to Remaining Fund', formatMoney(stockCash, "PHP"));
+    renderApp();
+  }
+
+
 
 
 
@@ -465,12 +546,17 @@
     const stockBar = document.getElementById('stockActionsBar');
     const leftValEl = document.getElementById('totalPesoDisplay');
     const rightValEl = document.getElementById('totalDollarDisplay');
+    const divBtn = document.getElementById('divToggleBtn');
+    const divSub = document.getElementById('divSplitSubtext');
 
     stockBar.classList.remove('visible');
     splitRow.style.display = 'grid';
     leftValEl.style.color = '';
     rightValEl.style.color = '';
     displayEl.style.color = '';
+    divBtn.style.display = 'none';
+    divBtn.classList.toggle('active', splitDivView);
+    divSub.style.display = 'none';
 
     document.getElementById('splitLeftLbl').textContent = "Total Peso";
     document.getElementById('splitRightLbl').textContent = "Total Dollar";
@@ -479,18 +565,29 @@
 
     if (currentTab === 'STOCKS') {
       stockBar.classList.add('visible');
+      divBtn.style.display = 'inline-block';
       document.getElementById('splitLeftLbl').textContent = "Total Stock Cost";
-      document.getElementById('splitRightLbl').textContent = "Remaining Fund";
       leftValEl.textContent = isHidden ? "₱••••••" : formatMoney(stockTotal, "PHP");
-      rightValEl.textContent = isHidden ? "₱••••••" : formatMoney(stockCash, "PHP");
       leftValEl.style.color = "";
       rightValEl.style.color = "#10b981";
-      labelEl.textContent = "Total Investment";
-      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalInvestment, "PHP");
       displayEl.style.color = "#ff4d2a";
+
+      if (splitDivView) {
+        const capitalOnly = Math.max(0, totalInvestment - overallDiv);
+        const remFundExclDiv = Math.max(0, stockCash - overallDiv);
+        document.getElementById('splitRightLbl').textContent = "Remaining Fund (Excl. Div)";
+        rightValEl.textContent = isHidden ? "₱••••••" : formatMoney(remFundExclDiv, "PHP");
+        labelEl.textContent = "Funds Invested (Capital)";
+        displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(capitalOnly, "PHP");
+        divSub.style.display = 'block';
+        divSub.textContent = isHidden ? "Dividends: ₱••••" : `+ Dividends Earned: ${formatMoney(overallDiv, "PHP")}`;
+      } else {
+        document.getElementById('splitRightLbl').textContent = "Remaining Fund";
+        rightValEl.textContent = isHidden ? "₱••••••" : formatMoney(stockCash, "PHP");
+        labelEl.textContent = "Total Investment";
+        displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalInvestment, "PHP");
+      }
     } else if (currentTab === 'CARD') {
-
-
       splitRow.style.display = 'none';
       const totalDebtPhp = debts.reduce((s, d) => s + (d.currency === 'USD' ? d.balance * usdRate : d.balance), 0);
       labelEl.textContent = "Total Card & Loan Debt (PHP)";
@@ -521,7 +618,7 @@
         const [badgeClass, badgeText] = acc.badge.split('|');
         const isLocked = Boolean(acc.matureDate);
         const isExpanded = expandedCardIdx === idx;
-        const lockPrefix = isLocked ? '&#128274; ' : '';
+        const lockPrefix = isLocked ? '🔒 ' : '';
         const balText = isHidden ? "••••••" : formatMoney(acc.balance, acc.currency || "PHP");
 
         const card = document.createElement('div');
@@ -601,10 +698,7 @@
         card.innerHTML = `<div class="sheet-ticker">${s.ticker}</div><div class="sheet-col"><div class="sheet-row"><span class="lbl">AVG. PRICE</span><span class="val">${isHidden ? "•••" : formatPrice(s.avgPrice)}</span></div><div class="sheet-row"><span class="lbl">QTY</span><span class="val">${Number(s.qty).toLocaleString()}</span></div></div><div class="sheet-col"><div class="sheet-row"><span class="lbl">DIV</span><span class="val-div">${isHidden ? "••" : (s.div > 0 ? formatMoney(s.div, "PHP").replace('₱','') : "")}</span></div><div class="sheet-row"><span class="lbl">T. DIV</span><span class="val-div">${isHidden ? "••" : (s.totalDiv > 0 ? formatMoney(s.totalDiv, "PHP").replace('₱','') : "")}</span></div></div>`;
         main.appendChild(card);
       });
-      const divFooter = document.createElement('div');
-      divFooter.className = 'overall-div-card';
-      divFooter.innerHTML = `<span style="font-size:12.5px;font-weight:800;">OVER ALL DIVIDEND</span><span style="font-size:16px;font-weight:800;color:#16a34a;">${isHidden ? "₱••••" : formatMoney(overallDiv, "PHP")}</span>`;
-      main.appendChild(divFooter);
+
 
     } else if (currentTab === 'CARD') {
       main.className = 'list-stack';
@@ -766,6 +860,9 @@
 
   function openTransferModal() {
     populateAccountSelect('transFrom', true);
+    const fromSel = document.getElementById('transFrom');
+    fromSel.innerHTML += `<option value="STOCKS">Stocks (Remaining Fund: ${formatMoney(stockCash, "PHP")})</option>`;
+
     populateAccountSelect('transTo', false);
     const toSel = document.getElementById('transTo');
     toSel.innerHTML += `<option value="STOCKS">Stocks (Investment Fund)</option>`;
@@ -774,28 +871,42 @@
   }
 
   function submitTransfer() {
-    const fromIdx = Number(document.getElementById('transFrom').value);
+    const fromVal = document.getElementById('transFrom').value;
     const toVal = document.getElementById('transTo').value;
     const amt = parseFloat(document.getElementById('transAmount').value) || 0;
-    const fromAcc = accounts[fromIdx];
 
-    if (amt <= 0 || amt > fromAcc.balance) return alert("Invalid transfer amount or insufficient balance.");
+    if (amt <= 0) return alert("Enter a valid transfer amount.");
+    if (fromVal === toVal) return alert("Choose two different accounts.");
 
-    if (toVal === 'STOCKS') {
+    if (fromVal === 'STOCKS') {
+      if (amt > stockCash) return alert(`Insufficient Remaining Fund (${formatMoney(stockCash, "PHP")}).`);
+      saveStockSnapshot();
+      const toAcc = accounts[Number(toVal)];
+      const creditAmt = toAcc.currency === 'USD' ? amt / usdRate : amt;
+      stockCash = Number((stockCash - amt).toFixed(2));
+      toAcc.balance = Number((toAcc.balance + creditAmt).toFixed(2));
+      logTx('TRANSFER', 'hb-blue', `Stocks -> ${toAcc.name}`, 'Withdrew from Investment Fund', `-${formatMoney(amt, "PHP")}`);
+    } else if (toVal === 'STOCKS') {
+      const fromAcc = accounts[Number(fromVal)];
+      if (amt > fromAcc.balance) return alert("Insufficient balance in selected wallet.");
+      saveStockSnapshot();
       const phpAmt = fromAcc.currency === 'USD' ? amt * usdRate : amt;
       fromAcc.balance = Number((fromAcc.balance - amt).toFixed(2));
       stockCash = Number((stockCash + phpAmt).toFixed(2));
       logTx('TRANSFER', 'hb-blue', `${fromAcc.name} -> Stocks`, 'Transferred to Investment Fund', `+${formatMoney(phpAmt, "PHP")}`);
     } else {
-      const toIdx = Number(toVal);
-      if (fromIdx === toIdx) return alert("Choose two different accounts.");
-      const toAcc = accounts[toIdx];
+      const fromAcc = accounts[Number(fromVal)];
+      const toAcc = accounts[Number(toVal)];
+      if (amt > fromAcc.balance) return alert("Insufficient balance in selected wallet.");
       fromAcc.balance = Number((fromAcc.balance - amt).toFixed(2));
-      toAcc.balance = Number((toAcc.balance + amt).toFixed(2));
+      const creditAmt = (fromAcc.currency === toAcc.currency) ? amt : (fromAcc.currency === 'USD' ? amt * usdRate : amt / usdRate);
+      toAcc.balance = Number((toAcc.balance + creditAmt).toFixed(2));
       logTx('TRANSFER', 'hb-blue', `${fromAcc.name} -> ${toAcc.name}`, 'Wallet Transfer', formatMoney(amt, fromAcc.currency));
     }
     closeModals(); renderApp();
   }
+
+
 
   function openNewAccountModal() {
     ['newAccName','newAccBal','newAccSub','newAccStartDate','newAccMatureDate'].forEach(id => document.getElementById(id).value = '');
@@ -950,6 +1061,9 @@
     const price = parseFloat(document.getElementById('tradePrice').value) || 0;
     const qty = parseFloat(document.getElementById('tradeQty').value) || 0;
     if (!ticker || price <= 0 || qty <= 0) return alert("Please enter valid ticker, price, and quantity.");
+
+    saveStockSnapshot();
+
     let stock = stocks.find(s => s.ticker === ticker);
 
     if (type === 'BUY') {
@@ -971,11 +1085,14 @@
     } else if (type === 'DIV') {
       if (!stock) { stock = { ticker, avgPrice: 0, qty: 0, div: 0, totalDiv: 0 }; stocks.push(stock); }
       const divAmt = Number((price * qty).toFixed(2));
-      stock.div = divAmt; stock.totalDiv = Number((Number(stock.totalDiv || 0) + divAmt).toFixed(2));
+      stock.div = divAmt;
+      stock.totalDiv = Number((Number(stock.totalDiv || 0) + divAmt).toFixed(2));
+      stockCash = Number((stockCash + divAmt).toFixed(2));
       logTx('DIVIDEND', 'hb-blue', ticker, `Div ₱${price} x ${qty.toLocaleString()} shares`, `+${formatMoney(divAmt, "PHP")}`);
     }
     closeModals(); renderApp();
   }
+
 
   renderApp();
 </script>
