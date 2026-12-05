@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounts Dashboard</title>
+<style>
+  :root {
+    --bg-outer: #e5e5e5;
+    --bg-app: #f4f4f6;
+    --bg-card: #ffffff;
+    --bg-sub: #f8fafc;
+    --text-main: #111111;
+    --text-muted: #64748b;
+    --border-col: #e2e8f0;
+    --pill-bg: #e2e8f0;
+    --pill-text: #334155;
+    --btn-dark: #141414;
+    --btn-dark-text: #ffffff;
+  }
+  body.dark-mode {
+    --bg-outer: #09090b;
+    --bg-app: #121215;
+    --bg-card: #1e1e24;
+    --bg-sub: #27272f;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-col: #2e2e38;
+    --pill-bg: #27272f;
+    --pill-text: #cbd5e1;
+    --btn-dark: #f8fafc;
+    --btn-dark-text: #0f172a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg-outer); display: flex; justify-content: center; min-height: 100vh; color: var(--text-main); }
+  .app-container { width: 100%; max-width: 414px; background: var(--bg-app); min-height: 100vh; padding: 18px 14px 80px; position: relative; transition: background 0.2s; }
+
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; position: relative; }
+  .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
+  .menu-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-col); border-radius: 20px; padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .fx-box { background: var(--bg-card); border: 1px solid var(--border-col); border-radius: 20px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+  .fx-box input { width: 44px; border: none; outline: none; font-size: 12px; font-weight: 700; color: #16a34a; text-align: right; background: transparent; }
+  .add-btn { background: var(--btn-dark); color: var(--btn-dark-text); border: none; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  /* Dropdown Menus */
+  .dropdown-menu { position: absolute; top: 40px; background: var(--bg-card); border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid var(--border-col); width: 195px; display: none; flex-direction: column; overflow: hidden; z-index: 90; }
+  .dropdown-menu.left { left: 0; }
+  .dropdown-menu.right { right: 0; }
+  .dropdown-menu.open { display: flex; }
+  .dd-item { background: none; border: none; border-bottom: 1px solid var(--border-col); padding: 12px 14px; text-align: left; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; }
+  .dd-item:last-child { border-bottom: none; }
+  .dd-item:active { background: var(--bg-sub); }
+
+  /* Summary Card */
+  .net-worth-card { background: var(--bg-card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 14px; }
+  .currency-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-col); }
+  .split-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+  .split-val { font-size: 15px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+  .net-worth-label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+  .net-worth-row { display: flex; justify-content: space-between; align-items: center; }
+  .net-worth-amount { font-size: 25px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+  .eye-btn { background: none; border: none; cursor: pointer; color: var(--text-main); padding: 4px; }
+
+  /* 5-Tab Bar */
+  .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 14px; }
+  .pill { background: var(--pill-bg); border: none; border-radius: 8px; padding: 8px 2px; font-size: 11px; font-weight: 700; color: var(--pill-text); cursor: pointer; text-align: center; }
+  .pill.active { background: var(--btn-dark); color: var(--btn-dark-text); }
+
+ /* Stock Action Buttons (DragonFi Style) */
+  .stock-actions-bar { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stock-actions-bar.visible { display: grid; }
+  .act-btn { border: none; border-radius: 10px; padding: 10px 4px; font-size: 11.5px; font-weight: 800; cursor: pointer; letter-spacing: 0.3px; }
+  .btn-buy { background: #10b981; color: #ffffff; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25); }
+  .btn-sell { background: #ef4444; color: #ffffff; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25); }
+  .btn-div { background: #ff4d2a; color: #ffffff; box-shadow: 0 2px 6px rgba(255, 77, 42, 0.25); }
+
+  /* Account Cards */
+  .accounts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .account-card { background: var(--bg-card); border-radius: 14px; padding: 11px 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; border: 1.5px solid transparent; user-select: none; }
+  .account-card.drag-over { border-color: #3b82f6; transform: scale(1.02); }
+  .card-header { display: flex; align-items: center; gap: 6px; }
+  .icon-badge { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 800; flex-shrink: 0; }
+  .badge-pagibig { background: #1e3a8a; color: #facc15; border: 1.5px solid #dc2626; font-size: 7.5px; }
+  .badge-bpi { background: #b91c1c; color: #fff; font-size: 8.5px; }
+  .badge-maya { background: #111; color: #fff; font-size: 7px; }
+  .badge-mari { background: #fff3e0; color: #ef6c00; border: 1px solid #ffb74d; border-radius: 50%; }
+  .badge-gotyme { background: #1ce8b5; color: #00332a; font-size: 8.5px; }
+  .badge-gcash { background: #007dfe; color: #fff; font-size: 9.5px; }
+  .badge-stock { background: #1e293b; color: #38bdf8; font-size: 7.5px; border-radius: 50%; }
+  .badge-usd { background: #dcfce7; color: #15803d; font-size: 10.5px; }
+  .badge-default { background: #e2e8f0; color: #1e293b; font-size: 8.5px; }
+  .account-title { font-size: 12.5px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .account-balance { font-size: 15px; font-weight: 800; color: var(--text-main); }
+  .card-details { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-col); font-size: 11px; color: var(--text-muted); display: flex; flex-direction: column; gap: 3px; }
+  .detail-row { display: flex; justify-content: space-between; gap: 4px; }
+  .detail-row strong { color: var(--text-main); font-weight: 700; text-align: right; }
+
+  /* Card / Debt & Expenses Rows */
+  .list-stack { display: flex; flex-direction: column; gap: 10px; }
+  .item-row-card { background: var(--bg-card); border-radius: 14px; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+  .item-info { flex: 1; }
+  .item-info h4 { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+  .item-info p { font-size: 11.5px; color: var(--text-muted); }
+  .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .debt-amt { font-size: 15px; font-weight: 800; color: #ef4444; }
+  .exp-amt { font-size: 15px; font-weight: 800; color: var(--text-main); }
+  .pay-btn { background: var(--btn-dark); color: var(--btn-dark-text); border: none; border-radius: 8px; padding: 5px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .paid-badge { background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+  .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; margin-bottom: 2px; font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .reset-btn { background: none; border: 1px solid var(--border-col); color: var(--text-muted); border-radius: 8px; padding: 3px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+
+  /* Stocks Spreadsheet (DragonFi Theme) */
+  .stock-sheet-card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-col); border-left: 4px solid #ff4d2a; display: grid; grid-template-columns: 74px 1fr 1fr; overflow: hidden; cursor: pointer; box-shadow: 0 2px 6px rgba(255, 77, 42, 0.08); transition: transform 0.12s; }
+  .stock-sheet-card:active { transform: scale(0.99); }
+  .sheet-ticker { display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; color: #ffffff; background: linear-gradient(145deg, #111827, #1f2937); border-right: 2px solid #ff4d2a; padding: 8px 4px; letter-spacing: 0.4px; }
+  .sheet-col { display: flex; flex-direction: column; border-right: 1px solid var(--border-col); }
+  .sheet-col:last-child { border-right: none; }
+  .sheet-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px; font-size: 11.5px; border-bottom: 1px solid var(--border-col); }
+  .sheet-row:last-child { border-bottom: none; }
+  .lbl { color: var(--text-muted); font-weight: 700; font-size: 9.5px; }
+  .val { color: var(--text-main); font-weight: 700; font-size: 12px; }
+  .val-div { color: #10b981; font-weight: 800; font-size: 12px; }
+  .overall-div-card { background: linear-gradient(135deg, #111827, #1f2937); color: #ffffff; border-radius: 12px; border: 1.5px solid #ff4d2a; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; box-shadow: 0 4px 12px rgba(17, 24, 39, 0.18); }
+
+
+  /* History List */
+  .hist-card { background: var(--bg-card); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .hist-badge { font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; white-space: nowrap; }
+  .hb-green { background: #dcfce7; color: #15803d; }
+  .hb-red { background: #fee2e2; color: #b91c1c; }
+  .hb-blue { background: #dbeafe; color: #1d4ed8; }
+  .hist-main { flex: 1; font-size: 12.5px; color: var(--text-main); }
+  .hist-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .hist-right { text-align: right; font-size: 12.5px; font-weight: 800; }
+
+  /* Modals */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; justify-content: center; align-items: flex-end; z-index: 100; }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 414px; border-radius: 24px 24px 0 0; padding: 22px 20px 28px; max-height: 88vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .close-btn { background: var(--bg-sub); color: var(--text-main); border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+  .form-group { margin-bottom: 13px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+  .form-group input, .form-group select { width: 100%; padding: 11px 12px; border: 1px solid var(--border-col); background: var(--bg-sub); color: var(--text-main); border-radius: 12px; font-size: 15px; outline: none; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-save { width: 100%; background: var(--btn-dark); color: var(--btn-dark-text); border: none; padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .btn-delete { background: #fee2e2; color: #dc2626; border: none; padding: 14px 18px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body onclick="closeAllDropdowns(event)">
+
+<div class="app-container">
+  <div class="header">
+    <div class="header-left">
+      <button class="menu-btn" id="menuBtn" onclick="toggleDropdown('menuDropdown', event)">&#9776; Menu &#9662;</button>
+    </div>
+    <div class="header-right">
+      <div class="fx-box"><span>$1 = ₱</span><input type="number" step="0.01" id="usdRateInput" value="63.80" oninput="updateExchangeRate()"></div>
+      <button class="add-btn" id="addMenuBtn" onclick="toggleDropdown('addDropdown', event)">+ Add &#9662;</button>
+    </div>
+
+    <div class="dropdown-menu left" id="menuDropdown">
+      <button class="dd-item" onclick="openEditWalletModal()">&#9998; Edit Wallet</button>
+      <button class="dd-item" id="themeToggleBtn" onclick="toggleDarkMode()">&#127769; Night Mode</button>
+    </div>
+
+    <div class="dropdown-menu right" id="addDropdown">
+      <button class="dd-item" onclick="openFundModal()">+ Add Fund</button>
+      <button class="dd-item" onclick="openTransferModal()">&#8644; Transfer</button>
+      <button class="dd-item" onclick="openNewAccountModal()">+ New Wallet / Savings</button>
+      <button class="dd-item" onclick="openCardModal()">+ Add Card / Debt</button>
+      <button class="dd-item" onclick="openExpenseModal()">+ Add Expense</button>
+    </div>
+  </div>
+
+  <div class="net-worth-card">
+    <div class="currency-split" id="currencySplitRow">
+      <div><div class="split-label" id="splitLeftLbl">Total Peso</div><div class="split-val" id="totalPesoDisplay">₱0.00</div></div>
+      <div><div class="split-label" id="splitRightLbl">Total Dollar</div><div class="split-val" id="totalDollarDisplay">$0.00</div></div>
+    </div>
+    <div class="net-worth-label" id="netWorthLabel">Total Net Worth (Combined in PHP)</div>
+    <div class="net-worth-row">
+      <div class="net-worth-amount" id="netWorthDisplay">₱0.00</div>
+      <button class="eye-btn" onclick="toggleBalances()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="pill active" id="pill-ALL" onclick="setTab('ALL', this)">ALL</button>
+    <button class="pill" id="pill-STOCKS" onclick="setTab('STOCKS', this)">STOCKS</button>
+    <button class="pill" id="pill-CARD" onclick="setTab('CARD', this)">CARD</button>
+    <button class="pill" id="pill-EXPENSES" onclick="setTab('EXPENSES', this)">EXPENSES</button>
+    <button class="pill" id="pill-HISTORY" onclick="setTab('HISTORY', this)">HISTORY</button>
+  </div>
+
+  <div class="stock-actions-bar" id="stockActionsBar">
+    <button class="act-btn btn-buy" onclick="openTradeModal('BUY')">BUY</button>
+    <button class="act-btn btn-sell" onclick="openTradeModal('SELL')">SELL</button>
+    <button class="act-btn btn-div" onclick="openTradeModal('DIV')">DIVIDENDS</button>
+  </div>
+
+  <div id="mainContent"></div>
+</div>
+
+<div class="modal-overlay" id="editWalletModal" onclick="if(event.target.id==='editWalletModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">Edit Wallet / Savings</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-group"><label>Select Wallet / Savings</label><select id="editWalletSelect" onchange="loadEditWalletFields()"></select></div>
+    <div class="form-group"><label>Account Name</label><input type="text" id="ewName"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Amount / Balance</label><input type="number" step="0.01" id="ewAmount"></div>
+      <div class="form-group"><label>Currency</label><select id="ewCurrency"><option value="PHP">Peso (₱)</option><option value="USD">Dollar ($)</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Lock-In Start Date</label><input type="date" id="ewStartDate"></div>
+      <div class="form-group"><label>Maturity Date</label><input type="date" id="ewMatureDate"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-delete" onclick="deleteSelectedWallet()">Delete</button>
+      <button class="btn-save" style="margin-top:0" onclick="saveEditWallet()">Save Wallet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fundModal" onclick="if(event.target.id==='fundModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">Add Funds</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-group"><label>Select Wallet / Savings</label><select id="fundTarget"></select></div>
+    <div class="form-group"><label>Amount to Add</label><input type="number" step="0.01" id="fundAmount" placeholder="0.00"></div>
+    <div class="form-group"><label>Note (Optional)</label><input type="text" id="fundNote" placeholder="e.g. Monthly Salary"></div>
+    <button class="btn-save" onclick="submitFund()">Add Fund</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="transferModal" onclick="if(event.target.id==='transferModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">Transfer Funds</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-group"><label>From Wallet / Savings</label><select id="transFrom"></select></div>
+    <div class="form-group"><label>To Destination</label><select id="transTo"></select></div>
+    <div class="form-group"><label>Amount to Transfer</label><input type="number" step="0.01" id="transAmount" placeholder="0.00"></div>
+    <button class="btn-save" onclick="submitTransfer()">Confirm Transfer</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newAccModal" onclick="if(event.target.id==='newAccModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">New Wallet / Savings</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Type</label><select id="newAccType"><option value="Wallet">Wallet</option><option value="Savings">Savings</option></select></div>
+      <div class="form-group"><label>Currency</label><select id="newAccCurr"><option value="PHP">Peso (₱)</option><option value="USD">Dollar ($)</option></select></div>
+    </div>
+    <div class="form-group"><label>Account Name</label><input type="text" id="newAccName" placeholder="e.g. MP2 or BPI"></div>
+    <div class="form-group"><label>Initial Balance</label><input type="number" step="0.01" id="newAccBal" placeholder="0.00"></div>
+    <div class="form-group"><label>Subtitle / Note</label><input type="text" id="newAccSub" placeholder="e.g. MP2 Savings, Time Deposit"></div>
+    <div class="form-group"><label>Logo / Icon</label><select id="newAccLogo">
+      <option value="badge-pagibig|MP2">MP2</option>
+      <option value="badge-pagibig|MP1">MP1</option>
+      <option value="badge-bpi|BPI">BPI Logo</option>
+      <option value="badge-maya|maya">Maya</option>
+      <option value="badge-mari|M">MariBank</option>
+      <option value="badge-gotyme|GO">GoTyme</option>
+      <option value="badge-gcash|G">GCash</option>
+      <option value="badge-usd|$">Dollar ($)</option>
+      <option value="badge-default|₱">Generic (₱)</option>
+    </select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Lock-In Start Date</label><input type="date" id="newAccStartDate"></div>
+      <div class="form-group"><label>Maturity Date</label><input type="date" id="newAccMatureDate"></div>
+    </div>
+    <button class="btn-save" onclick="submitNewAccount()">Create Account</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cardModal" onclick="if(event.target.id==='cardModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">Add Card / Loan / Debt</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Debt Type</label><select id="debtType"><option value="Credit Card">Credit Card</option><option value="Loan">Loan</option><option value="Debt">Personal Debt</option></select></div>
+      <div class="form-group"><label>Currency</label><select id="debtCurr"><option value="PHP">Peso (₱)</option><option value="USD">Dollar ($)</option></select></div>
+    </div>
+    <div class="form-group"><label>Card / Lender Name</label><input type="text" id="debtName" placeholder="e.g. BPI Credit Card, Car Loan"></div>
+    <div class="form-group"><label>Amount Owed</label><input type="number" step="0.01" id="debtBal" placeholder="0.00"></div>
+    <div class="form-group"><label>Due Date / Note</label><input type="text" id="debtNote" placeholder="e.g. Due every 15th"></div>
+    <button class="btn-save" onclick="submitCard()">Save Card / Debt</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="expenseModal" onclick="if(event.target.id==='expenseModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title" id="expModalTitle">Add Expense / Bill</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <input type="hidden" id="editExpIndex">
+    <div class="form-group"><label>Expense Name</label><input type="text" id="expName" placeholder="e.g. Netflix, Groceries, Electric Bill"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="expCat"><option value="Food">Food</option><option value="Bills">Bills</option><option value="Subscription">Subscription (Netflix)</option><option value="Other">Other</option></select></div>
+      <div class="form-group"><label>Currency</label><select id="expCurr"><option value="PHP">Peso (₱)</option><option value="USD">Dollar ($)</option></select></div>
+    </div>
+    <div class="form-group"><label>Amount</label><input type="number" step="0.01" id="expAmt" placeholder="0.00"></div>
+    <div class="modal-actions">
+      <button class="btn-delete" id="delExpBtn" style="display:none" onclick="deleteExpense()">Delete</button>
+      <button class="btn-save" style="margin-top:0" onclick="submitExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="payModal" onclick="if(event.target.id==='payModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title" id="payModalTitle">Pay Bill</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <input type="hidden" id="payKind">
+    <input type="hidden" id="payIndex">
+    <div class="form-group"><label>Deduct From Wallet / Savings</label><select id="paySource"></select></div>
+    <div class="form-group"><label>Payment Amount</label><input type="number" step="0.01" id="payAmount"></div>
+    <button class="btn-save" onclick="confirmPayment()">Confirm Payment</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="tradeModal" onclick="if(event.target.id==='tradeModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title" id="tradeModalTitle">Buy Stock</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <input type="hidden" id="tradeType">
+    <div class="form-group"><label>Stock Ticker</label><input type="text" id="tradeTicker" list="stockTickerList" placeholder="e.g. AREIT" oninput="prefillStockInfo()"><datalist id="stockTickerList"></datalist></div>
+    <div class="form-group"><label id="tradePriceLabel">Price per Share (₱)</label><input type="number" step="0.0001" id="tradePrice"></div>
+    <div class="form-group"><label id="tradeQtyLabel">Quantity (Shares)</label><input type="number" step="1" id="tradeQty"></div>
+    <div id="tradePreview" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; font-weight:600;"></div>
+    <button class="btn-save" onclick="submitTrade()">Confirm</button>
+  </div>
+</div>
+
+<script>
+  const defaultAccounts = [
+    { name: "FIRST ACCOUNT", balance: 385000.00, currency: "PHP", subtitle: "MP2 Savings", category: "Savings", badge: "badge-pagibig|MP2", startDate: "2023-01-01", matureDate: "2028-01-01" },
+    { name: "Future Family Fund", balance: 245000.00, currency: "PHP", subtitle: "MP2 Savings", category: "Savings", badge: "badge-pagibig|MP2", startDate: "2024-01-01", matureDate: "2029-01-01" },
+    { name: "MP1", balance: 40000.00, currency: "PHP", subtitle: "Pag-IBIG Regular", category: "Savings", badge: "badge-pagibig|MP1", startDate: "", matureDate: "" },
+    { name: "SALARY", balance: 102602.05, currency: "PHP", subtitle: "BPI", category: "Savings", badge: "badge-bpi|BPI", startDate: "", matureDate: "" },
+    { name: "BPI DOLLAR", balance: 2007.00, currency: "USD", subtitle: "Dollar Savings", category: "Savings", badge: "badge-bpi|BPI", startDate: "", matureDate: "" },
+    { name: "INSURANCE", balance: 155808.00, currency: "PHP", subtitle: "BPI AIA", category: "Savings", badge: "badge-bpi|BPI", startDate: "2022-01-01", matureDate: "2032-01-01" },
+    { name: "PERSONAL GOAL", balance: 100003.70, currency: "PHP", subtitle: "Maya Savings", category: "Savings", badge: "badge-maya|maya", startDate: "", matureDate: "" },
+    { name: "TIME DEPOSIT", balance: 100291.37, currency: "PHP", subtitle: "Maya Time Deposit", category: "Savings", badge: "badge-maya|maya", startDate: "", matureDate: "2027-01-01" },
+    { name: "MAYA BLACK", balance: 15116.30, currency: "PHP", subtitle: "Maya", category: "Savings", badge: "badge-maya|maya", startDate: "", matureDate: "2027-01-01" },
+    { name: "MariBank Savings", balance: 78274.00, currency: "PHP", subtitle: "Savings", category: "Savings", badge: "badge-mari|M", startDate: "", matureDate: "" },
+    { name: "GoTyme Wallet", balance: 51484.89, currency: "PHP", subtitle: "Wallet", category: "Wallet", badge: "badge-gotyme|GO", startDate: "", matureDate: "" },
+    { name: "GCash", balance: 8.26, currency: "PHP", subtitle: "Wallet", category: "Wallet", badge: "badge-gcash|G", startDate: "", matureDate: "" },
+    { name: "SSS", balance: 200000.00, currency: "PHP", subtitle: "Account", category: "Savings", badge: "badge-default|SSS", startDate: "", matureDate: "" },
+    { name: "AMOSUP/JSU", balance: 2830.00, currency: "USD", subtitle: "Dollar Account", category: "Savings", badge: "badge-default|₱", startDate: "", matureDate: "2027-01-01" }
+  ];
+
+  const defaultStocks = [
+    { ticker: "AREIT", avgPrice: 35.5295, qty: 400, div: 0, totalDiv: 0 },
+    { ticker: "BPI", avgPrice: 97.0166, qty: 80, div: 0, totalDiv: 0 },
+    { ticker: "CBC", avgPrice: 48.3565, qty: 28, div: 0, totalDiv: 0 },
+    { ticker: "CREIT", avgPrice: 2.7932, qty: 2000, div: 0, totalDiv: 0 },
+    { ticker: "MBT", avgPrice: 61.0797, qty: 100, div: 0, totalDiv: 0 },
+    { ticker: "MER", avgPrice: 425.7523, qty: 20, div: 0, totalDiv: 0 },
+    { ticker: "MREIT", avgPrice: 13.61, qty: 200, div: 55.24, totalDiv: 55.24 },
+    { ticker: "MYNLD", avgPrice: 16.2277, qty: 200, div: 0, totalDiv: 0 },
+    { ticker: "OGP", avgPrice: 31.944, qty: 300, div: 0, totalDiv: 0 },
+    { ticker: "RCR", avgPrice: 6.0678, qty: 800, div: 99.2, totalDiv: 99.2 },
+    { ticker: "TEL", avgPrice: 1130.8261, qty: 10, div: 0, totalDiv: 0 }
+  ];
+
+  const defaultExpenses = [
+    { name: "Netflix", category: "Subscription", amount: 549.00, currency: "PHP", paid: false },
+    { name: "Food & Groceries", category: "Food", amount: 8000.00, currency: "PHP", paid: false },
+    { name: "Electricity & Water", category: "Bills", amount: 3500.00, currency: "PHP", paid: false }
+  ];
+
+  let accounts = JSON.parse(localStorage.getItem('acc_v7')) || defaultAccounts;
+  let stocks = JSON.parse(localStorage.getItem('stk_v7')) || defaultStocks;
+  let stockCash = localStorage.getItem('stk_cash_v8') !== null ? parseFloat(localStorage.getItem('stk_cash_v8')) : 14750.23;
+  let debts = JSON.parse(localStorage.getItem('dbt_v7')) || [];
+  let expenses = JSON.parse(localStorage.getItem('exp_v7')) || defaultExpenses;
+  let historyLog = JSON.parse(localStorage.getItem('hst_v7')) || [];
+  let expenseHistory = JSON.parse(localStorage.getItem('exphst_v7')) || [];
+  let usdRate = parseFloat(localStorage.getItem('fx_v7')) || 63.80;
+  let isDark = localStorage.getItem('dark_v7') === 'true';
+  let currentTab = 'ALL';
+  let isHidden = false;
+  let expandedCardIdx = null;
+  let dragSrcIdx = null;
+
+
+
+  document.getElementById('usdRateInput').value = usdRate;
+  if (isDark) applyTheme();
+
+  const formatMoney = (n, curr = "PHP") => (curr === "USD" ? "$" : "₱") + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatPrice = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const todayStr = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const formatShortDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+  function saveAll() {
+    localStorage.setItem('acc_v7', JSON.stringify(accounts));
+    localStorage.setItem('stk_v7', JSON.stringify(stocks));
+    localStorage.setItem('stk_cash_v8', stockCash);
+    localStorage.setItem('dbt_v7', JSON.stringify(debts));
+    localStorage.setItem('exp_v7', JSON.stringify(expenses));
+    localStorage.setItem('hst_v7', JSON.stringify(historyLog));
+    localStorage.setItem('exphst_v7', JSON.stringify(expenseHistory));
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark-mode', isDark);
+    document.getElementById('themeToggleBtn').innerHTML = isDark ? '&#9728; Day Mode' : '&#127769; Night Mode';
+  }
+
+  function toggleDarkMode() {
+    isDark = !isDark;
+    localStorage.setItem('dark_v7', isDark);
+    applyTheme();
+  }
+
+  function logTx(tag, colorClass, title, detail, amountStr) {
+    historyLog.unshift({ tag, colorClass, title, detail, amountStr, date: todayStr() });
+  }
+
+  function updateExchangeRate() {
+    usdRate = parseFloat(document.getElementById('usdRateInput').value) || 0;
+    localStorage.setItem('fx_v7', usdRate);
+    renderApp();
+  }
+
+  function toggleDropdown(id, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.dropdown-menu').forEach(d => { if (d.id !== id) d.classList.remove('open'); });
+    document.getElementById(id).classList.toggle('open');
+  }
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('open'));
+  }
+  function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open')); }
+  function toggleBalances() { isHidden = !isHidden; renderApp(); }
+
+  function setTab(tab, btn) {
+    currentTab = tab;
+    expandedCardIdx = null;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderApp();
+  }
+
+  function renderApp() {
+    saveAll();
+    const stockTotal = stocks.reduce((sum, s) => sum + (s.avgPrice * s.qty), 0);
+    const totalInvestment = stockTotal + stockCash;
+    const overallDiv = stocks.reduce((sum, s) => sum + Number(s.totalDiv || 0), 0);
+    let totalPhp = totalInvestment, totalUsd = 0;
+
+    accounts.forEach(a => {
+      if (a.currency === 'USD') totalUsd += Number(a.balance);
+      else totalPhp += Number(a.balance);
+    });
+    debts.forEach(d => {
+      if (d.currency === 'USD') totalUsd -= Number(d.balance);
+      else totalPhp -= Number(d.balance);
+    });
+
+    const splitRow = document.getElementById('currencySplitRow');
+    const labelEl = document.getElementById('netWorthLabel');
+    const displayEl = document.getElementById('netWorthDisplay');
+    const stockBar = document.getElementById('stockActionsBar');
+    const leftValEl = document.getElementById('totalPesoDisplay');
+    const rightValEl = document.getElementById('totalDollarDisplay');
+
+    stockBar.classList.remove('visible');
+    splitRow.style.display = 'grid';
+    leftValEl.style.color = '';
+    rightValEl.style.color = '';
+    displayEl.style.color = '';
+
+    document.getElementById('splitLeftLbl').textContent = "Total Peso";
+    document.getElementById('splitRightLbl').textContent = "Total Dollar";
+    leftValEl.textContent = isHidden ? "₱••••••" : formatMoney(totalPhp, "PHP");
+    rightValEl.textContent = isHidden ? "$••••••" : formatMoney(totalUsd, "USD");
+
+    if (currentTab === 'STOCKS') {
+      stockBar.classList.add('visible');
+      document.getElementById('splitLeftLbl').textContent = "Total Stock Cost";
+      document.getElementById('splitRightLbl').textContent = "Remaining Fund";
+      leftValEl.textContent = isHidden ? "₱••••••" : formatMoney(stockTotal, "PHP");
+      rightValEl.textContent = isHidden ? "₱••••••" : formatMoney(stockCash, "PHP");
+      leftValEl.style.color = "";
+      rightValEl.style.color = "#10b981";
+      labelEl.textContent = "Total Investment";
+      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalInvestment, "PHP");
+      displayEl.style.color = "#ff4d2a";
+    } else if (currentTab === 'CARD') {
+
+
+      splitRow.style.display = 'none';
+      const totalDebtPhp = debts.reduce((s, d) => s + (d.currency === 'USD' ? d.balance * usdRate : d.balance), 0);
+      labelEl.textContent = "Total Card & Loan Debt (PHP)";
+      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalDebtPhp, "PHP");
+    } else if (currentTab === 'EXPENSES') {
+      const totalExpMonth = expenses.reduce((s, e) => s + (e.currency === 'USD' ? e.amount * usdRate : e.amount), 0);
+      const paidExpMonth = expenses.filter(e => e.paid).reduce((s, e) => s + (e.currency === 'USD' ? e.amount * usdRate : e.amount), 0);
+      const unpaidExpMonth = totalExpMonth - paidExpMonth;
+
+      document.getElementById('splitLeftLbl').textContent = "Paid This Month";
+      document.getElementById('splitRightLbl').textContent = "Unpaid Remaining";
+      document.getElementById('totalPesoDisplay').textContent = isHidden ? "₱••••" : formatMoney(paidExpMonth, "PHP");
+      document.getElementById('totalDollarDisplay').textContent = isHidden ? "₱••••" : formatMoney(unpaidExpMonth, "PHP");
+
+      labelEl.textContent = "Total Expenses This Month";
+      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalExpMonth, "PHP");
+    } else {
+      labelEl.textContent = "Total Net Worth (Combined in PHP)";
+      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalPhp + (totalUsd * usdRate), "PHP");
+    }
+
+    const main = document.getElementById('mainContent');
+    main.innerHTML = '';
+
+    if (currentTab === 'ALL') {
+      main.className = 'accounts-grid';
+      accounts.forEach((acc, idx) => {
+        const [badgeClass, badgeText] = acc.badge.split('|');
+        const isLocked = Boolean(acc.matureDate);
+        const isExpanded = expandedCardIdx === idx;
+        const lockPrefix = isLocked ? '&#128274; ' : '';
+        const balText = isHidden ? "••••••" : formatMoney(acc.balance, acc.currency || "PHP");
+
+        const card = document.createElement('div');
+        card.className = 'account-card';
+        card.draggable = true;
+        card.dataset.idx = idx;
+
+        card.ondragstart = () => { dragSrcIdx = idx; };
+        card.ondragover = e => { e.preventDefault(); card.classList.add('drag-over'); };
+        card.ondragleave = () => card.classList.remove('drag-over');
+        card.ondrop = e => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          if (dragSrcIdx !== null && dragSrcIdx !== idx) {
+            const moved = accounts.splice(dragSrcIdx, 1)[0];
+            accounts.splice(idx, 0, moved);
+            expandedCardIdx = null;
+            renderApp();
+          }
+        };
+
+        card.ontouchstart = () => { dragSrcIdx = idx; };
+        card.ontouchend = e => {
+          const touch = e.changedTouches[0];
+          const targetEl = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.account-card');
+          if (targetEl && targetEl.dataset.idx !== undefined) {
+            const targetIdx = Number(targetEl.dataset.idx);
+            if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {
+              const moved = accounts.splice(dragSrcIdx, 1)[0];
+              accounts.splice(targetIdx, 0, moved);
+              expandedCardIdx = null;
+              renderApp();
+            }
+          }
+          dragSrcIdx = null;
+        };
+
+        card.onclick = () => {
+          expandedCardIdx = (expandedCardIdx === idx) ? null : idx;
+          renderApp();
+        };
+
+        let detailsHtml = '';
+        if (isExpanded) {
+          detailsHtml = `
+            <div class="card-details">
+              <div class="detail-row"><span>Category:</span><strong>${acc.category || 'Savings'}</strong></div>
+              ${acc.subtitle ? `<div class="detail-row"><span>Note:</span><strong>${acc.subtitle}</strong></div>` : ''}
+              ${acc.startDate ? `<div class="detail-row"><span>Start:</span><strong>${formatShortDate(acc.startDate)}</strong></div>` : ''}
+              ${acc.matureDate ? `<div class="detail-row"><span>Matures:</span><strong>${formatShortDate(acc.matureDate)}</strong></div>` : ''}
+            </div>`;
+        }
+
+        card.innerHTML = `
+          <div class="card-header"><div class="icon-badge ${badgeClass}">${badgeText}</div><div class="account-title">${acc.name}</div></div>
+          <div>
+            <div class="account-balance">${lockPrefix}${balText}</div>
+            ${detailsHtml}
+          </div>`;
+        main.appendChild(card);
+      });
+
+      const stockCard = document.createElement('div');
+      stockCard.className = 'account-card';
+      stockCard.onclick = () => setTab('STOCKS', document.getElementById('pill-STOCKS'));
+      stockCard.innerHTML = `
+        <div class="card-header"><div class="icon-badge badge-stock">STK</div><div class="account-title">Stocks</div></div>
+        <div><div class="account-balance">${isHidden ? "₱••••••" : formatMoney(totalInvestment, "PHP")}</div></div>`;
+      main.appendChild(stockCard);
+
+    } else if (currentTab === 'STOCKS') {
+      main.className = 'list-stack';
+      stocks.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'stock-sheet-card';
+        card.onclick = () => { openTradeModal('BUY'); document.getElementById('tradeTicker').value = s.ticker; prefillStockInfo(); };
+        card.innerHTML = `<div class="sheet-ticker">${s.ticker}</div><div class="sheet-col"><div class="sheet-row"><span class="lbl">AVG. PRICE</span><span class="val">${isHidden ? "•••" : formatPrice(s.avgPrice)}</span></div><div class="sheet-row"><span class="lbl">QTY</span><span class="val">${Number(s.qty).toLocaleString()}</span></div></div><div class="sheet-col"><div class="sheet-row"><span class="lbl">DIV</span><span class="val-div">${isHidden ? "••" : (s.div > 0 ? formatMoney(s.div, "PHP").replace('₱','') : "")}</span></div><div class="sheet-row"><span class="lbl">T. DIV</span><span class="val-div">${isHidden ? "••" : (s.totalDiv > 0 ? formatMoney(s.totalDiv, "PHP").replace('₱','') : "")}</span></div></div>`;
+        main.appendChild(card);
+      });
+      const divFooter = document.createElement('div');
+      divFooter.className = 'overall-div-card';
+      divFooter.innerHTML = `<span style="font-size:12.5px;font-weight:800;">OVER ALL DIVIDEND</span><span style="font-size:16px;font-weight:800;color:#16a34a;">${isHidden ? "₱••••" : formatMoney(overallDiv, "PHP")}</span>`;
+      main.appendChild(divFooter);
+
+    } else if (currentTab === 'CARD') {
+      main.className = 'list-stack';
+      if (debts.length === 0) main.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;">No credit cards, loans, or debts added yet.<br>Tap <b>+ Add &rarr; Add Card / Debt</b> to add one.</div>`;
+      debts.forEach((d, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row-card';
+        row.innerHTML = `
+          <div class="item-info"><h4>${d.name}</h4><p>${d.type}${d.note ? ' • ' + d.note : ''}</p></div>
+          <div class="item-right">
+            <div class="debt-amt">${isHidden ? "••••••" : formatMoney(d.balance, d.currency)}</div>
+            ${d.balance > 0 ? `<button class="pay-btn" onclick="openPayModal('DEBT', ${idx})">Pay Debt</button>` : `<span class="paid-badge">Paid Off</span>`}
+          </div>`;
+        main.appendChild(row);
+      });
+
+    } else if (currentTab === 'EXPENSES') {
+      main.className = 'list-stack';
+      const topHdr = document.createElement('div');
+      topHdr.className = 'section-hdr';
+      topHdr.innerHTML = `<span>Monthly Bills (Tap to Edit)</span><button class="reset-btn" onclick="resetMonthlyBills()">Reset Month</button>`;
+      main.appendChild(topHdr);
+
+      expenses.forEach((ex, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row-card';
+        row.innerHTML = `
+          <div class="item-info" style="cursor:pointer" onclick="openExpenseModal(${idx})">
+            <h4>${ex.name} &#9998;</h4>
+            <p>${ex.category}</p>
+          </div>
+          <div class="item-right">
+            <div class="exp-amt">${isHidden ? "••••••" : formatMoney(ex.amount, ex.currency)}</div>
+            ${!ex.paid ? `<button class="pay-btn" onclick="openPayModal('EXP', ${idx})">Pay Bill</button>` : `<span class="paid-badge">&#10003; Paid</span>`}
+          </div>`;
+        main.appendChild(row);
+      });
+
+      const histHdr = document.createElement('div');
+      histHdr.className = 'section-hdr';
+      histHdr.style.marginTop = '16px';
+      histHdr.innerHTML = `<span>Expense Payment History</span>`;
+      main.appendChild(histHdr);
+
+      if (expenseHistory.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = "text-align:center;color:var(--text-muted);padding:16px 0;font-size:12.5px;";
+        empty.textContent = "No bills paid yet.";
+        main.appendChild(empty);
+      } else {
+        expenseHistory.forEach(eh => {
+          const card = document.createElement('div');
+          card.className = 'hist-card';
+          card.innerHTML = `<span class="hist-badge hb-red">PAID</span><div class="hist-main"><strong>${eh.name}</strong> — Paid via ${eh.source}<div class="hist-sub">${eh.date}</div></div><div class="hist-right" style="color:#ef4444;">-${eh.amountStr}</div>`;
+          main.appendChild(card);
+        });
+      }
+
+    } else if (currentTab === 'HISTORY') {
+      main.className = 'list-stack';
+      if (historyLog.length === 0) {
+        main.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;">No transactions recorded yet.</div>`;
+      } else {
+        const grouped = {};
+        historyLog.forEach(h => {
+          const d = new Date(h.date);
+          const monthKey = !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase() : 'OTHER';
+          if (!grouped[monthKey]) grouped[monthKey] = [];
+          grouped[monthKey].push(h);
+        });
+
+        Object.keys(grouped).forEach(month => {
+          const mHdr = document.createElement('div');
+          mHdr.className = 'section-hdr';
+          mHdr.textContent = month;
+          main.appendChild(mHdr);
+
+          grouped[month].forEach(h => {
+            const card = document.createElement('div');
+            card.className = 'hist-card';
+            card.innerHTML = `<span class="hist-badge ${h.colorClass}">${h.tag}</span><div class="hist-main"><strong>${h.title}</strong> — ${h.detail}<div class="hist-sub">${h.date}</div></div><div class="hist-right">${h.amountStr}</div>`;
+            main.appendChild(card);
+          });
+        });
+      }
+    }
+  }
+
+  function openEditWalletModal() {
+    const sel = document.getElementById('editWalletSelect');
+    sel.innerHTML = accounts.map((a, idx) => `<option value="${idx}">${a.name} (${formatMoney(a.balance, a.currency)})</option>`).join('');
+    loadEditWalletFields();
+    document.getElementById('editWalletModal').classList.add('open');
+  }
+
+  function loadEditWalletFields() {
+    const idx = Number(document.getElementById('editWalletSelect').value);
+    const acc = accounts[idx];
+    if (!acc) return;
+    document.getElementById('ewName').value = acc.name;
+    document.getElementById('ewAmount').value = acc.balance;
+    document.getElementById('ewCurrency').value = acc.currency || "PHP";
+    document.getElementById('ewStartDate').value = acc.startDate || "";
+    document.getElementById('ewMatureDate').value = acc.matureDate || "";
+  }
+
+  function saveEditWallet() {
+    const idx = Number(document.getElementById('editWalletSelect').value);
+    const acc = accounts[idx];
+    const newName = document.getElementById('ewName').value.trim() || acc.name;
+    const newBal = parseFloat(document.getElementById('ewAmount').value) || 0;
+    const newCurr = document.getElementById('ewCurrency').value;
+    const newStart = document.getElementById('ewStartDate').value;
+    const newMature = document.getElementById('ewMatureDate').value;
+
+    acc.name = newName;
+    acc.balance = newBal;
+    acc.currency = newCurr;
+    acc.startDate = newStart;
+    acc.matureDate = newMature;
+    logTx('EDIT WLT', 'hb-blue', acc.name, newMature ? `Locked until ${formatShortDate(newMature)}` : 'Updated wallet details', formatMoney(newBal, newCurr));
+    closeModals(); renderApp();
+  }
+
+  function deleteSelectedWallet() {
+    const idx = Number(document.getElementById('editWalletSelect').value);
+    if (confirm(`Delete "${accounts[idx].name}"?`)) {
+      accounts.splice(idx, 1);
+      closeModals(); renderApp();
+    }
+  }
+
+  function populateAccountSelect(selectId, unlockedOnly = false) {
+    const sel = document.getElementById(selectId);
+    sel.innerHTML = accounts
+      .map((a, idx) => ({ a, idx }))
+      .filter(item => !unlockedOnly || !item.a.matureDate)
+      .map(item => `<option value="${item.idx}">${item.a.name} (${formatMoney(item.a.balance, item.a.currency)})</option>`)
+      .join('');
+  }
+
+  function openFundModal() {
+    populateAccountSelect('fundTarget', false);
+    document.getElementById('fundAmount').value = '';
+    document.getElementById('fundNote').value = '';
+    document.getElementById('fundModal').classList.add('open');
+  }
+
+  function submitFund() {
+    const idx = Number(document.getElementById('fundTarget').value);
+    const amt = parseFloat(document.getElementById('fundAmount').value) || 0;
+    const note = document.getElementById('fundNote').value.trim();
+    if (amt <= 0) return alert("Enter a valid amount.");
+    const acc = accounts[idx];
+    acc.balance = Number((Number(acc.balance) + amt).toFixed(2));
+    logTx('ADD FUND', 'hb-green', acc.name, note || 'Added funds', `+${formatMoney(amt, acc.currency)}`);
+    closeModals(); renderApp();
+  }
+
+  function openTransferModal() {
+    populateAccountSelect('transFrom', true);
+    populateAccountSelect('transTo', false);
+    const toSel = document.getElementById('transTo');
+    toSel.innerHTML += `<option value="STOCKS">Stocks (Investment Fund)</option>`;
+    document.getElementById('transAmount').value = '';
+    document.getElementById('transferModal').classList.add('open');
+  }
+
+  function submitTransfer() {
+    const fromIdx = Number(document.getElementById('transFrom').value);
+    const toVal = document.getElementById('transTo').value;
+    const amt = parseFloat(document.getElementById('transAmount').value) || 0;
+    const fromAcc = accounts[fromIdx];
+
+    if (amt <= 0 || amt > fromAcc.balance) return alert("Invalid transfer amount or insufficient balance.");
+
+    if (toVal === 'STOCKS') {
+      const phpAmt = fromAcc.currency === 'USD' ? amt * usdRate : amt;
+      fromAcc.balance = Number((fromAcc.balance - amt).toFixed(2));
+      stockCash = Number((stockCash + phpAmt).toFixed(2));
+      logTx('TRANSFER', 'hb-blue', `${fromAcc.name} -> Stocks`, 'Transferred to Investment Fund', `+${formatMoney(phpAmt, "PHP")}`);
+    } else {
+      const toIdx = Number(toVal);
+      if (fromIdx === toIdx) return alert("Choose two different accounts.");
+      const toAcc = accounts[toIdx];
+      fromAcc.balance = Number((fromAcc.balance - amt).toFixed(2));
+      toAcc.balance = Number((toAcc.balance + amt).toFixed(2));
+      logTx('TRANSFER', 'hb-blue', `${fromAcc.name} -> ${toAcc.name}`, 'Wallet Transfer', formatMoney(amt, fromAcc.currency));
+    }
+    closeModals(); renderApp();
+  }
+
+  function openNewAccountModal() {
+    ['newAccName','newAccBal','newAccSub','newAccStartDate','newAccMatureDate'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('newAccModal').classList.add('open');
+  }
+
+  function submitNewAccount() {
+    const name = document.getElementById('newAccName').value.trim() || "New Account";
+    const balance = parseFloat(document.getElementById('newAccBal').value) || 0;
+    const currency = document.getElementById('newAccCurr').value;
+    const startDate = document.getElementById('newAccStartDate').value;
+    const matureDate = document.getElementById('newAccMatureDate').value;
+
+    accounts.push({
+      name, balance, currency,
+      subtitle: document.getElementById('newAccSub').value.trim() || document.getElementById('newAccType').value,
+      category: document.getElementById('newAccType').value,
+      badge: document.getElementById('newAccLogo').value,
+      startDate, matureDate
+    });
+    if (balance > 0) logTx('NEW ACCT', 'hb-green', name, matureDate ? `Matures ${formatShortDate(matureDate)}` : 'Initial Deposit', `+${formatMoney(balance, currency)}`);
+    closeModals(); renderApp();
+  }
+
+  function openCardModal() {
+    ['debtName','debtBal','debtNote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cardModal').classList.add('open');
+  }
+
+  function submitCard() {
+    const name = document.getElementById('debtName').value.trim() || "Credit Card";
+    const balance = parseFloat(document.getElementById('debtBal').value) || 0;
+    const currency = document.getElementById('debtCurr').value;
+    const type = document.getElementById('debtType').value;
+    debts.push({ name, balance, currency, type, note: document.getElementById('debtNote').value.trim() });
+    logTx('NEW DEBT', 'hb-red', name, type, formatMoney(balance, currency));
+    closeModals(); setTab('CARD', document.getElementById('pill-CARD'));
+  }
+
+  function openExpenseModal(editIdx = null) {
+    const delBtn = document.getElementById('delExpBtn');
+    if (editIdx !== null) {
+      const ex = expenses[editIdx];
+      document.getElementById('expModalTitle').textContent = "Edit Expense";
+      document.getElementById('editExpIndex').value = editIdx;
+      document.getElementById('expName').value = ex.name;
+      document.getElementById('expCat').value = ex.category;
+      document.getElementById('expCurr').value = ex.currency;
+      document.getElementById('expAmt').value = ex.amount;
+      delBtn.style.display = "block";
+    } else {
+      document.getElementById('expModalTitle').textContent = "Add Expense / Bill";
+      document.getElementById('editExpIndex').value = "";
+      ['expName','expAmt'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('expCurr').value = "PHP";
+      delBtn.style.display = "none";
+    }
+    document.getElementById('expenseModal').classList.add('open');
+  }
+
+  function submitExpense() {
+    const editIdx = document.getElementById('editExpIndex').value;
+    const name = document.getElementById('expName').value.trim() || "Bill";
+    const amount = parseFloat(document.getElementById('expAmt').value) || 0;
+    const category = document.getElementById('expCat').value;
+    const currency = document.getElementById('expCurr').value;
+
+    if (editIdx !== "") {
+      expenses[Number(editIdx)] = { ...expenses[Number(editIdx)], name, category, amount, currency };
+    } else {
+      expenses.push({ name, category, amount, currency, paid: false });
+    }
+    closeModals(); setTab('EXPENSES', document.getElementById('pill-EXPENSES'));
+  }
+
+  function deleteExpense() {
+    const editIdx = document.getElementById('editExpIndex').value;
+    if (editIdx !== "") {
+      expenses.splice(Number(editIdx), 1);
+      closeModals(); renderApp();
+    }
+  }
+
+  function resetMonthlyBills() {
+    if (confirm("Mark all monthly expenses as unpaid for the new month?")) {
+      expenses.forEach(e => e.paid = false);
+      renderApp();
+    }
+  }
+
+  function openPayModal(kind, idx) {
+    document.getElementById('payKind').value = kind;
+    document.getElementById('payIndex').value = idx;
+    populateAccountSelect('paySource', true);
+    if (kind === 'DEBT') {
+      document.getElementById('payModalTitle').textContent = `Pay ${debts[idx].name}`;
+      document.getElementById('payAmount').value = debts[idx].balance;
+    } else {
+      document.getElementById('payModalTitle').textContent = `Pay ${expenses[idx].name}`;
+      document.getElementById('payAmount').value = expenses[idx].amount;
+    }
+    document.getElementById('payModal').classList.add('open');
+  }
+
+  function confirmPayment() {
+    const kind = document.getElementById('payKind').value;
+    const idx = Number(document.getElementById('payIndex').value);
+    const srcIdx = Number(document.getElementById('paySource').value);
+    const amt = parseFloat(document.getElementById('payAmount').value) || 0;
+    const src = accounts[srcIdx];
+
+    if (amt <= 0 || amt > src.balance) return alert("Insufficient balance in selected wallet.");
+    src.balance = Number((src.balance - amt).toFixed(2));
+
+    if (kind === 'DEBT') {
+      debts[idx].balance = Math.max(0, Number((debts[idx].balance - amt).toFixed(2)));
+      logTx('PAY DEBT', 'hb-red', debts[idx].name, `Paid via ${src.name}`, `-${formatMoney(amt, src.currency)}`);
+    } else {
+      expenses[idx].paid = true;
+      const amtStr = formatMoney(amt, src.currency);
+      expenseHistory.unshift({ name: expenses[idx].name, source: src.name, amountStr: amtStr, date: todayStr() });
+      logTx('PAY BILL', 'hb-red', expenses[idx].name, `Paid via ${src.name}`, `-${amtStr}`);
+    }
+    closeModals(); renderApp();
+  }
+
+  function openTradeModal(type) {
+    document.getElementById('tradeType').value = type;
+    ['tradeTicker','tradePrice','tradeQty'].forEach(id => document.getElementById(id).value = "");
+    document.getElementById('tradePreview').textContent = "";
+    document.getElementById('stockTickerList').innerHTML = stocks.map(s => `<option value="${s.ticker}">`).join('');
+    document.getElementById('tradeModalTitle').textContent = type === 'BUY' ? "Buy Stock" : (type === 'SELL' ? "Sell Stock" : "Record Dividend");
+    document.getElementById('tradePriceLabel').textContent = type === 'DIV' ? "Dividend per Share (₱)" : `${type === 'BUY' ? 'Buy' : 'Sell'} Price per Share (₱)`;
+    document.getElementById('tradeQtyLabel').textContent = type === 'DIV' ? "Qualified Quantity (Shares)" : `Quantity to ${type === 'BUY' ? 'Buy' : 'Sell'}`;
+    document.getElementById('tradeModal').classList.add('open');
+  }
+
+  function prefillStockInfo() {
+    const type = document.getElementById('tradeType').value;
+    const ticker = document.getElementById('tradeTicker').value.trim().toUpperCase();
+    const existing = stocks.find(s => s.ticker === ticker);
+    const preview = document.getElementById('tradePreview');
+    if (existing) {
+      preview.textContent = `Current Holding: ${existing.qty.toLocaleString()} shares @ Avg. ₱${formatPrice(existing.avgPrice)}`;
+      if (type === 'DIV' && !document.getElementById('tradeQty').value) document.getElementById('tradeQty').value = existing.qty;
+    } else preview.textContent = ticker ? "New stock ticker (will be added)" : "";
+  }
+
+  function submitTrade() {
+    const type = document.getElementById('tradeType').value;
+    const ticker = document.getElementById('tradeTicker').value.trim().toUpperCase();
+    const price = parseFloat(document.getElementById('tradePrice').value) || 0;
+    const qty = parseFloat(document.getElementById('tradeQty').value) || 0;
+    if (!ticker || price <= 0 || qty <= 0) return alert("Please enter valid ticker, price, and quantity.");
+    let stock = stocks.find(s => s.ticker === ticker);
+
+    if (type === 'BUY') {
+      const totalCost = Number((price * qty).toFixed(2));
+      if (totalCost > stockCash) return alert(`Insufficient Remaining Fund (${formatMoney(stockCash, "PHP")}). Transfer funds to Stocks first.`);
+      stockCash = Number((stockCash - totalCost).toFixed(2));
+
+      if (stock) { stock.avgPrice = ((stock.avgPrice * stock.qty) + (price * qty)) / (stock.qty + qty); stock.qty += qty; }
+      else stocks.push({ ticker, avgPrice: price, qty, div: 0, totalDiv: 0 });
+      logTx('BUY STK', 'hb-green', ticker, `Bought ${qty.toLocaleString()} @ ₱${formatPrice(price)}`, `-${formatMoney(totalCost, "PHP")}`);
+    } else if (type === 'SELL') {
+      if (!stock || qty > stock.qty) return alert("Not enough shares to sell!");
+      const proceeds = Number((price * qty).toFixed(2));
+      const pnl = (price - stock.avgPrice) * qty, isGain = pnl >= 0;
+      stock.qty -= qty;
+      stockCash = Number((stockCash + proceeds).toFixed(2));
+      alert(`Sold ${qty} ${ticker} @ ₱${formatPrice(price)}\nProceeds added to Remaining Fund: ${formatMoney(proceeds, "PHP")}\nRealized ${isGain ? "GAIN" : "LOSS"}: ${isGain ? "+" : "-"}${formatMoney(Math.abs(pnl), "PHP")}`);
+      logTx('SELL STK', isGain ? 'hb-green' : 'hb-red', ticker, `Sold ${qty.toLocaleString()} @ ₱${formatPrice(price)}`, `+${formatMoney(proceeds, "PHP")}`);
+    } else if (type === 'DIV') {
+      if (!stock) { stock = { ticker, avgPrice: 0, qty: 0, div: 0, totalDiv: 0 }; stocks.push(stock); }
+      const divAmt = Number((price * qty).toFixed(2));
+      stock.div = divAmt; stock.totalDiv = Number((Number(stock.totalDiv || 0) + divAmt).toFixed(2));
+      logTx('DIVIDEND', 'hb-blue', ticker, `Div ₱${price} x ${qty.toLocaleString()} shares`, `+${formatMoney(divAmt, "PHP")}`);
+    }
+    closeModals(); renderApp();
+  }
+
+  renderApp();
+</script>
+</body>
+</html>
