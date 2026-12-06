@@ -6,11 +6,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Accounts Dashboard</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>₱</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>₱</text></svg>">
-<link rel="manifest" href='data:application/manifest+json,{"name":"Accounts Dashboard","short_name":"Accounts","start_url":".","display":"standalone","background_color":"%2316a34a","theme_color":"%2316a34a","icons":[{"src":"data:image/svg+xml,<svg xmlns=%27http://w3.org viewBox=%270 0 512 512%27><rect width=%27512%27 height=%27512%27 rx=%27110%27 fill=%27%2316a34a%27/><text x=%27256%27 y=%27345%27 font-size=%27280%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27bold%27>₱</text></svg>","sizes":"512x512","type":"image/svg+xml"}]}'>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
 
 <style>
+
+
 
   :root {
     --bg-outer: #e5e5e5;
@@ -404,18 +406,28 @@ body.dark-mode .app-container { background: #14532d; }
     { name: "Electricity & Water", category: "Bills", amount: 3500.00, currency: "PHP", paid: false }
   ];
 
-  let accounts = JSON.parse(localStorage.getItem('acc_v7')) || defaultAccounts;
+  let rawAccounts = JSON.parse(localStorage.getItem('acc_v7'));
+  let accounts = Array.isArray(rawAccounts) ? rawAccounts.filter(a => a && a.name && Number.isFinite(Number(a.balance))) : defaultAccounts;
+  if (accounts.length === 0) accounts = defaultAccounts;
+
   let stocks = JSON.parse(localStorage.getItem('stk_v7')) || defaultStocks;
-  let stockCash = localStorage.getItem('stk_cash_v8') !== null ? parseFloat(localStorage.getItem('stk_cash_v8')) : 14750.23;
-  let debts = JSON.parse(localStorage.getItem('dbt_v7')) || [];
+  const savedCash = parseFloat(localStorage.getItem('stk_cash_v8'));
+  let stockCash = Number.isFinite(savedCash) ? savedCash : 14750.23;
+
+  let rawDebts = JSON.parse(localStorage.getItem('dbt_v7'));
+  let debts = Array.isArray(rawDebts) ? rawDebts.filter(d => d && d.name && Number.isFinite(Number(d.balance))) : [];
+
   let expenses = JSON.parse(localStorage.getItem('exp_v7')) || defaultExpenses;
   let historyLog = JSON.parse(localStorage.getItem('hst_v7')) || [];
   let expenseHistory = JSON.parse(localStorage.getItem('exphst_v7')) || [];
-  let usdRate = parseFloat(localStorage.getItem('fx_v7')) || 63.80;
+  const savedFx = parseFloat(localStorage.getItem('fx_v7'));
+  let usdRate = Number.isFinite(savedFx) && savedFx > 0 ? savedFx : 63.80;
   let isDark = localStorage.getItem('dark_v7') === 'true';
   let currentTab = 'ALL';
   let isHidden = false;
   let splitDivView = false;
+
+
 
 function toggleDivSplit() {
   splitDivView = !splitDivView;
@@ -525,21 +537,24 @@ function toggleDivSplit() {
   }
 
   function renderApp() {
+    if (!Number.isFinite(stockCash)) stockCash = 14750.23;
     saveAll();
-    const stockTotal = stocks.reduce((sum, s) => sum + (s.avgPrice * s.qty), 0);
+    const stockTotal = stocks.reduce((sum, s) => sum + ((Number(s.avgPrice) || 0) * (Number(s.qty) || 0)), 0);
     const totalInvestment = stockTotal + stockCash;
-    const overallDiv = stocks.reduce((sum, s) => sum + Number(s.totalDiv || 0), 0);
+    const overallDiv = stocks.reduce((sum, s) => sum + (Number(s.totalDiv) || 0), 0);
     let totalPhp = totalInvestment, totalUsd = 0;
 
+
     accounts.forEach(a => {
-      if (a.currency === 'USD') totalUsd += Number(a.balance);
-      else totalPhp += Number(a.balance);
+      const bal = Number(a.balance) || 0;
+      if (a.currency === 'USD') totalUsd += bal;
+      else totalPhp += bal;
     });
     debts.forEach(d => {
-      if (d.currency === 'USD') totalUsd -= Number(d.balance);
-      else totalPhp -= Number(d.balance);
+      const bal = Number(d.balance) || 0;
+      if (d.currency === 'USD') totalUsd -= bal;
+      else totalPhp -= bal;
     });
-
     const splitRow = document.getElementById('currencySplitRow');
     const labelEl = document.getElementById('netWorthLabel');
     const displayEl = document.getElementById('netWorthDisplay');
@@ -1095,6 +1110,14 @@ function toggleDivSplit() {
 
 
   renderApp();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
 </script>
 </body>
 </html>
+
+
