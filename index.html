@@ -5,6 +5,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Accounts Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -39,6 +41,22 @@
     --pill-text: #cbd5e1;
     --btn-dark: #f8fafc;
     --btn-dark-text: #0f172a;
+  }
+
+  .stock-ticker-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .stock-logo-img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff;
+    border: 1.5px solid rgba(255,255,255,0.85);
+    flex-shrink: 0;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -190,19 +208,23 @@ body.dark-mode .app-container { background: #14532d; }
         <button class="add-btn" id="addMenuBtn" onclick="toggleDropdown('addDropdown', event)">+ Add ▾</button>
       </div>
 
-      <div class="dropdown-menu left" id="menuDropdown">
-        <button class="dd-item" onclick="openEditWalletModal()">✎ Edit Wallet</button>
-        <button class="dd-item" id="themeToggleBtn" onclick="toggleDarkMode()">🌙 Night Mode</button>
-      </div>
+<div class="dropdown-menu left" id="menuDropdown">
+  <button class="dd-item" onclick="openEditWalletModal()">✎ Edit Wallet</button>
+  <button class="dd-item" id="themeToggleBtn" onclick="toggleDarkMode()">🌙 Night Mode</button>
+  <button class="dd-item" onclick="openSettingsScreen()">⚙️ Settings</button>
+</div>
+
 
       <div class="dropdown-menu right" id="addDropdown">
         <button class="dd-item" onclick="openFundModal()">+ Add Fund</button>
         <button class="dd-item" onclick="openTransferModal()">⇄ Transfer</button>
         <button class="dd-item" onclick="openNewAccountModal()">+ New Wallet / Savings</button>
+        <button class="dd-item" onclick="openStockModal()">+ Add Stock</button>
         <button class="dd-item" onclick="openCardModal()">+ Add Card / Debt</button>
         <button class="dd-item" onclick="openExpenseModal()">+ Add Expense</button>
       </div>
     </div>
+
 
     <div class="net-worth-card">
       <div class="currency-split" id="currencySplitRow">
@@ -211,14 +233,17 @@ body.dark-mode .app-container { background: #14532d; }
       </div>
       <div class="net-worth-label" id="netWorthLabel">Total Net Worth (Combined in PHP)</div>
       <div class="net-worth-row">
-        <div>
-          <div class="net-worth-amount" id="netWorthDisplay">₱0.00</div>
-          <div id="divSplitSubtext" style="display:none; font-size:12px; font-weight:700; color:#10b981; margin-top:3px;"></div>
-        </div>
-        <div class="eye-col">
-          <button class="eye-btn" onclick="toggleBalances()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-          <button class="div-toggle-btn" id="divToggleBtn" onclick="toggleDivSplit()">DIV</button>
-        </div>
+      <div>
+        <div class="net-worth-amount" id="netWorthDisplay">₱0.00</div>
+        <div id="divSplitSubtext" style="display:none; font-size:12px; font-weight:700; color:#10b981; margin-top:3px;"></div>
+        <div id="lockSplitBreakdown" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-col); font-size:12px; flex-direction:column; gap:4px;"></div>
+      </div>
+      <div class="eye-col">
+        <button class="eye-btn" onclick="toggleBalances()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+        <button class="div-toggle-btn" id="divToggleBtn" onclick="toggleDivSplit()">DIV</button>
+        <button class="div-toggle-btn" id="lockToggleBtn" onclick="toggleLockSplit()">&#128274;</button>
+      </div>
+
       </div>
     </div>
   </div>
@@ -269,11 +294,21 @@ body.dark-mode .app-container { background: #14532d; }
   <div class="modal-sheet">
     <div class="modal-header"><div class="modal-title">Add Funds</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
     <div class="form-group"><label>Select Wallet / Savings</label><select id="fundTarget"></select></div>
+    <div class="form-group"><label>Fund Source</label>
+      <select id="fundSource">
+        <option value="Salary">Salary</option>
+        <option value="Dividend">Dividend</option>
+        <option value="Interest">Interest</option>
+        <option value="Business">Business</option>
+        <option value="Others">Others</option>
+      </select>
+    </div>
     <div class="form-group"><label>Amount to Add</label><input type="number" step="0.01" id="fundAmount" placeholder="0.00"></div>
     <div class="form-group"><label>Note (Optional)</label><input type="text" id="fundNote" placeholder="e.g. Monthly Salary"></div>
     <button class="btn-save" onclick="submitFund()">Add Fund</button>
   </div>
 </div>
+
 
 <div class="modal-overlay" id="transferModal" onclick="if(event.target.id==='transferModal')closeModals()">
   <div class="modal-sheet">
@@ -345,30 +380,85 @@ body.dark-mode .app-container { background: #14532d; }
   </div>
 </div>
 
-<div class="modal-overlay" id="payModal" onclick="if(event.target.id==='payModal')closeModals()">
-  <div class="modal-sheet">
-    <div class="modal-header"><div class="modal-title" id="payModalTitle">Pay Bill</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
-    <input type="hidden" id="payKind">
-    <input type="hidden" id="payIndex">
-    <div class="form-group"><label>Deduct From Wallet / Savings</label><select id="paySource"></select></div>
-    <div class="form-group"><label>Payment Amount</label><input type="number" step="0.01" id="payAmount"></div>
-    <button class="btn-save" onclick="confirmPayment()">Confirm Payment</button>
-  </div>
-</div>
-
 <div class="modal-overlay" id="tradeModal" onclick="if(event.target.id==='tradeModal')closeModals()">
   <div class="modal-sheet">
-    <div class="modal-header"><div class="modal-title" id="tradeModalTitle">Buy Stock</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="modal-header">
+      <div class="modal-title" id="tradeModalTitle">Buy Stock</div>
+      <button class="close-btn" onclick="closeModals()">&times;</button>
+    </div>
     <input type="hidden" id="tradeType">
-    <div class="form-group"><label>Stock Ticker</label><input type="text" id="tradeTicker" list="stockTickerList" placeholder="e.g. AREIT" oninput="prefillStockInfo()"><datalist id="stockTickerList"></datalist></div>
-    <div class="form-group"><label id="tradePriceLabel">Price per Share (₱)</label><input type="number" step="0.0001" id="tradePrice"></div>
-    <div class="form-group"><label id="tradeQtyLabel">Quantity (Shares)</label><input type="number" step="1" id="tradeQty"></div>
+    <input type="hidden" id="divAccountType" value="REGULAR">
+
+    <div class="form-group">
+      <label>Stock Ticker</label>
+      <input type="text" id="tradeTicker" list="stockTickerList" placeholder="e.g. AREIT" oninput="prefillStockInfo()">
+      <datalist id="stockTickerList"></datalist>
+    </div>
+    <div class="form-group">
+      <label id="tradePriceLabel">Price per Share (₱)</label>
+      <input type="number" step="0.0001" id="tradePrice" oninput="updateTradeSummary()">
+    </div>
+    <div class="form-group">
+      <label id="tradeQtyLabel">Quantity (Shares)</label>
+      <input type="number" step="1" id="tradeQty" oninput="updateTradeSummary()">
+    </div>
+
+    <!-- Account Type Toggle (Only shown for Dividends) -->
+    <div class="form-group" id="divAccountGroup" style="display: none;">
+      <label>Account Type</label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" id="btnDivRegular" onclick="setDivAccountType('REGULAR')" 
+                style="padding: 11px; border-radius: 12px; border: 2px solid #16a34a; background: #16a34a; color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer;">
+          Regular Account (10%)
+        </button>
+        <button type="button" id="btnDivPera" onclick="setDivAccountType('PERA')" 
+                style="padding: 11px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.35); background: transparent; color: inherit; font-weight: 700; font-size: 13px; cursor: pointer;">
+          PERA+ Account (0%)
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Summary Box (Works for Buy, Sell, and Dividends) -->
+    <div id="stockSummaryBox" style="background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px; padding: 12px 16px; margin: 14px 0; font-size: 14px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span id="calcLabelGross" style="color: var(--text-muted);">Trade Value</span>
+        <span id="calcTradeValue" style="font-weight: 600;">₱0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+        <span id="calcLabelFees" style="color: var(--text-muted);">Fees</span>
+        <span id="calcFees" style="font-weight: 600;">₱0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; border-top: 1px solid rgba(148, 163, 184, 0.25); padding-top: 8px; margin-top: 8px; font-size: 15px;">
+        <span id="calcLabelTotal" style="font-weight: 700;">Total Price</span>
+        <span id="calcTotalPrice" style="font-weight: 700; color: #16a34a;">₱0.00</span>
+      </div>
+    </div>
+
     <div id="tradePreview" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; font-weight:600;"></div>
     <button class="btn-save" onclick="submitTrade()">Confirm</button>
   </div>
 </div>
 
+<div class="modal-overlay" id="stockModal" onclick="if(event.target.id==='stockModal')closeModals()">
+  <div class="modal-sheet">
+    <div class="modal-header"><div class="modal-title">Add / Manage Stock</div><button class="close-btn" onclick="closeModals()">&times;</button></div>
+    <div class="form-group"><label>Stock Ticker / Symbol</label><input type="text" id="newStockSymbol" placeholder="e.g. JFC, SM, GLO" style="text-transform:uppercase;"></div>
+    <div class="form-group">
+      <label>Stock Logo (Optional - From Phone Files/Gallery)</label>
+      <input type="file" id="newStockLogoInput" accept="image/*" onchange="handleStockLogoUpload(this, 'newStockLogoPreview')">
+      <div id="newStockLogoPreview" style="margin-top:8px; display:none; align-items:center; gap:10px;"></div>
+    </div>
+    <button class="btn-save" onclick="submitNewStock()">+ Add Stock</button>
+
+    <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-col);">
+      <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">SAVED STOCKS (TAP LOGO TO CHANGE OR DELETE)</label>
+      <div id="savedStocksManageList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
+
   const defaultAccounts = [
     { name: "FIRST ACCOUNT", balance: 385000.00, currency: "PHP", subtitle: "MP2 Savings", category: "Savings", badge: "badge-pagibig|MP2", startDate: "2023-01-01", matureDate: "2028-01-01" },
     { name: "Future Family Fund", balance: 245000.00, currency: "PHP", subtitle: "MP2 Savings", category: "Savings", badge: "badge-pagibig|MP2", startDate: "2024-01-01", matureDate: "2029-01-01" },
@@ -406,7 +496,7 @@ body.dark-mode .app-container { background: #14532d; }
     { name: "Electricity & Water", category: "Bills", amount: 3500.00, currency: "PHP", paid: false }
   ];
 
-  let rawAccounts = JSON.parse(localStorage.getItem('acc_v7'));
+   let rawAccounts = JSON.parse(localStorage.getItem('acc_v7'));
   let accounts = Array.isArray(rawAccounts) ? rawAccounts.filter(a => a && a.name && Number.isFinite(Number(a.balance))) : defaultAccounts;
   if (accounts.length === 0) accounts = defaultAccounts;
 
@@ -417,6 +507,9 @@ body.dark-mode .app-container { background: #14532d; }
   let rawDebts = JSON.parse(localStorage.getItem('dbt_v7'));
   let debts = Array.isArray(rawDebts) ? rawDebts.filter(d => d && d.name && Number.isFinite(Number(d.balance))) : [];
 
+  let selectedHistoryMonth = 'ALL';
+  let isEditingHistory = false;
+
   let expenses = JSON.parse(localStorage.getItem('exp_v7')) || defaultExpenses;
   let historyLog = JSON.parse(localStorage.getItem('hst_v7')) || [];
   let expenseHistory = JSON.parse(localStorage.getItem('exphst_v7')) || [];
@@ -426,6 +519,15 @@ body.dark-mode .app-container { background: #14532d; }
   let currentTab = 'ALL';
   let isHidden = false;
   let splitDivView = false;
+  let splitLockView = false;
+  const savedInterest = parseFloat(localStorage.getItem('int_v7'));
+  let interestEarned = Number.isFinite(savedInterest) ? savedInterest : 0;
+
+  function toggleLockSplit() {
+    splitLockView = !splitLockView;
+    renderApp();
+  }
+
 
 
 
@@ -478,6 +580,144 @@ function toggleDivSplit() {
 
 
 
+   let pendingStockLogo = '';
+
+  function resizeLogoFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const size = 96;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        callback(canvas.toDataURL('image/png', 0.85));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleStockLogoUpload(inputEl, previewId) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return;
+    resizeLogoFile(file, (dataUrl) => {
+      pendingStockLogo = dataUrl;
+      const prev = document.getElementById(previewId);
+      if (prev) {
+        prev.style.display = 'flex';
+        prev.innerHTML = `
+          <img src="${dataUrl}" class="stock-logo-img" style="width:36px;height:36px;border:1px solid var(--border-col);">
+          <span style="font-size:12px;font-weight:700;color:#10b981;">Logo ready!</span>
+          <button type="button" onclick="clearPendingLogo()" style="margin-left:auto;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;">Remove</button>
+        `;
+      }
+    });
+  }
+
+  function clearPendingLogo() {
+    pendingStockLogo = '';
+    const inp = document.getElementById('newStockLogoInput');
+    const prev = document.getElementById('newStockLogoPreview');
+    if (inp) inp.value = '';
+    if (prev) { prev.style.display = 'none'; prev.innerHTML = ''; }
+  }
+
+  function openStockModal() {
+    closeModals();
+    document.getElementById('newStockSymbol').value = '';
+    clearPendingLogo();
+    renderSavedStocksManageList();
+    document.getElementById('stockModal').classList.add('open');
+  }
+
+  function submitNewStock() {
+    const rawSym = document.getElementById('newStockSymbol').value.trim().toUpperCase();
+    if (!rawSym) return alert("Please enter a stock ticker symbol.");
+    if (stocks.some(s => (s.ticker || '').toUpperCase() === rawSym)) {
+      return alert(`${rawSym} already exists in your stock list.`);
+    }
+
+    stocks.push({
+      ticker: rawSym,
+      avgPrice: 0,
+      qty: 0,
+      div: 0,
+      totalDiv: 0,
+      logo: pendingStockLogo || ''
+    });
+
+    logTx('ADD STOCK', 'hb-green', rawSym, 'Added new stock to portfolio', '0 shares');
+    document.getElementById('newStockSymbol').value = '';
+    clearPendingLogo();
+    renderSavedStocksManageList();
+    renderApp();
+  }
+
+  function updateExistingStockLogo(idx, fileInput) {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    resizeLogoFile(file, (dataUrl) => {
+      stocks[idx].logo = dataUrl;
+      renderSavedStocksManageList();
+      renderApp();
+    });
+  }
+
+  function deleteSavedStock(idx) {
+    const target = stocks[idx];
+    if (!target) return;
+    if (!confirm(`Delete ${target.ticker} from your saved stocks?`)) return;
+    stocks.splice(idx, 1);
+    logTx('DEL STOCK', 'hb-red', target.ticker, 'Removed stock from portfolio', '');
+    renderSavedStocksManageList();
+    renderApp();
+  }
+
+  function renderSavedStocksManageList() {
+    const listEl = document.getElementById('savedStocksManageList');
+    if (!listEl) return;
+    if (stocks.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:10px;">No saved stocks yet.</div>`;
+      return;
+    }
+    listEl.innerHTML = stocks.map((s, idx) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--border-col);border-radius:10px;background:var(--bg-body);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label style="cursor:pointer;display:flex;align-items:center;" title="Tap to change logo">
+            ${s.logo
+              ? `<img src="${s.logo}" class="stock-logo-img" style="width:30px;height:30px;border:1px solid var(--border-col);">`
+              : `<div style="width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;">+IMG</div>`
+            }
+            <input type="file" accept="image/*" style="display:none;" onchange="updateExistingStockLogo(${idx}, this)">
+          </label>
+          <div>
+            <div style="font-weight:800;font-size:13px;color:var(--text-main);">${s.ticker}</div>
+            <div style="font-size:11px;color:var(--text-muted);">Qty: ${s.qty || 0} • Avg: ${Number(s.avgPrice || 0).toFixed(2)}</div>
+          </div>
+        </div>
+        <button type="button" onclick="deleteSavedStock(${idx})" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;">Delete</button>
+      </div>
+    `).join('');
+  }
+
+
+
+
+
+
+
+
+
+
   document.getElementById('usdRateInput').value = usdRate;
   if (isDark) applyTheme();
 
@@ -494,6 +734,7 @@ function toggleDivSplit() {
     localStorage.setItem('exp_v7', JSON.stringify(expenses));
     localStorage.setItem('hst_v7', JSON.stringify(historyLog));
     localStorage.setItem('exphst_v7', JSON.stringify(expenseHistory));
+    localStorage.setItem('int_v7', interestEarned);
   }
 
   function applyTheme() {
@@ -555,7 +796,7 @@ function toggleDivSplit() {
       if (d.currency === 'USD') totalUsd -= bal;
       else totalPhp -= bal;
     });
-    const splitRow = document.getElementById('currencySplitRow');
+       const splitRow = document.getElementById('currencySplitRow');
     const labelEl = document.getElementById('netWorthLabel');
     const displayEl = document.getElementById('netWorthDisplay');
     const stockBar = document.getElementById('stockActionsBar');
@@ -563,6 +804,8 @@ function toggleDivSplit() {
     const rightValEl = document.getElementById('totalDollarDisplay');
     const divBtn = document.getElementById('divToggleBtn');
     const divSub = document.getElementById('divSplitSubtext');
+    const lockBtn = document.getElementById('lockToggleBtn');
+    const lockBox = document.getElementById('lockSplitBreakdown');
 
     stockBar.classList.remove('visible');
     splitRow.style.display = 'grid';
@@ -572,6 +815,10 @@ function toggleDivSplit() {
     divBtn.style.display = 'none';
     divBtn.classList.toggle('active', splitDivView);
     divSub.style.display = 'none';
+    lockBtn.style.display = 'none';
+    lockBtn.classList.toggle('active', splitLockView);
+    lockBox.style.display = 'none';
+
 
     document.getElementById('splitLeftLbl').textContent = "Total Peso";
     document.getElementById('splitRightLbl').textContent = "Total Dollar";
@@ -607,7 +854,7 @@ function toggleDivSplit() {
       const totalDebtPhp = debts.reduce((s, d) => s + (d.currency === 'USD' ? d.balance * usdRate : d.balance), 0);
       labelEl.textContent = "Total Card & Loan Debt (PHP)";
       displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalDebtPhp, "PHP");
-    } else if (currentTab === 'EXPENSES') {
+        } else if (currentTab === 'EXPENSES') {
       const totalExpMonth = expenses.reduce((s, e) => s + (e.currency === 'USD' ? e.amount * usdRate : e.amount), 0);
       const paidExpMonth = expenses.filter(e => e.paid).reduce((s, e) => s + (e.currency === 'USD' ? e.amount * usdRate : e.amount), 0);
       const unpaidExpMonth = totalExpMonth - paidExpMonth;
@@ -620,8 +867,29 @@ function toggleDivSplit() {
       labelEl.textContent = "Total Expenses This Month";
       displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalExpMonth, "PHP");
     } else {
-      labelEl.textContent = "Total Net Worth (Combined in PHP)";
-      displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(totalPhp + (totalUsd * usdRate), "PHP");
+      lockBtn.style.display = 'inline-block';
+      const combinedNetWorth = totalPhp + (totalUsd * usdRate);
+
+      if (splitLockView) {
+        const lockedCashPhp = accounts.reduce((sum, a) => {
+          if (!a.matureDate) return sum;
+          const bal = Number(a.balance) || 0;
+          return sum + (a.currency === 'USD' ? bal * usdRate : bal);
+        }, 0);
+        const liquidCashPhp = combinedNetWorth - lockedCashPhp - interestEarned;
+
+        labelEl.textContent = "Available Cash (Excl. Locked & Interest)";
+        displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(liquidCashPhp, "PHP");
+        lockBox.style.display = 'flex';
+        lockBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);font-weight:600;">&#128274; Locked Cash:</span><strong style="color:#d97706;">${isHidden ? "₱••••••" : formatMoney(lockedCashPhp, "PHP")}</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);font-weight:600;">&#10024; Interest Earned:</span><strong style="color:#10b981;">${isHidden ? "₱••••••" : formatMoney(interestEarned, "PHP")}</strong></div>
+          <div style="display:flex;justify-content:space-between;padding-top:3px;border-top:1px solid var(--border-col);"><span style="color:var(--text-muted);font-weight:700;">Total Combined:</span><strong style="color:var(--text-main);">${isHidden ? "₱••••••" : formatMoney(combinedNetWorth, "PHP")}</strong></div>
+        `;
+      } else {
+        labelEl.textContent = "Total Net Worth (Combined in PHP)";
+        displayEl.textContent = isHidden ? "₱••••••••" : formatMoney(combinedNetWorth, "PHP");
+      }
     }
 
     const main = document.getElementById('mainContent');
@@ -654,6 +922,7 @@ function toggleDivSplit() {
             renderApp();
           }
         };
+
 
         card.ontouchstart = () => { dragSrcIdx = idx; };
         card.ontouchend = e => {
@@ -710,7 +979,8 @@ function toggleDivSplit() {
         const card = document.createElement('div');
         card.className = 'stock-sheet-card';
         card.onclick = () => { openTradeModal('BUY'); document.getElementById('tradeTicker').value = s.ticker; prefillStockInfo(); };
-        card.innerHTML = `<div class="sheet-ticker">${s.ticker}</div><div class="sheet-col"><div class="sheet-row"><span class="lbl">AVG. PRICE</span><span class="val">${isHidden ? "•••" : formatPrice(s.avgPrice)}</span></div><div class="sheet-row"><span class="lbl">QTY</span><span class="val">${Number(s.qty).toLocaleString()}</span></div></div><div class="sheet-col"><div class="sheet-row"><span class="lbl">DIV</span><span class="val-div">${isHidden ? "••" : (s.div > 0 ? formatMoney(s.div, "PHP").replace('₱','') : "")}</span></div><div class="sheet-row"><span class="lbl">T. DIV</span><span class="val-div">${isHidden ? "••" : (s.totalDiv > 0 ? formatMoney(s.totalDiv, "PHP").replace('₱','') : "")}</span></div></div>`;
+        const logoHtml = s.logo ? `<img src="${s.logo}" alt="${s.ticker}" class="stock-logo-img">` : '';
+        card.innerHTML = `<div class="sheet-ticker"><div class="stock-ticker-wrap">${logoHtml}<span>${s.ticker}</span></div></div><div class="sheet-col"><div class="sheet-row"><span class="lbl">AVG. PRICE</span><span class="val">${isHidden ? "•••" : formatPrice(s.avgPrice)}</span></div><div class="sheet-row"><span class="lbl">QTY</span><span class="val">${Number(s.qty).toLocaleString()}</span></div></div><div class="sheet-col"><div class="sheet-row"><span class="lbl">DIV</span><span class="val-div">${isHidden ? "••" : (s.div > 0 ? formatMoney(s.div, "PHP").replace('₱','') : "")}</span></div><div class="sheet-row"><span class="lbl">T. DIV</span><span class="val-div">${isHidden ? "••" : (s.totalDiv > 0 ? formatMoney(s.totalDiv, "PHP").replace('₱','') : "")}</span></div></div>`;
         main.appendChild(card);
       });
 
@@ -778,29 +1048,55 @@ function toggleDivSplit() {
         main.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 0;font-size:13px;">No transactions recorded yet.</div>`;
       } else {
         const grouped = {};
-        historyLog.forEach(h => {
+        historyLog.forEach((h, originalIndex) => {
           const d = new Date(h.date);
           const monthKey = !isNaN(d) ? d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase() : 'OTHER';
           if (!grouped[monthKey]) grouped[monthKey] = [];
-          grouped[monthKey].push(h);
+          grouped[monthKey].push({ ...h, originalIndex });
         });
 
-        Object.keys(grouped).forEach(month => {
-          const mHdr = document.createElement('div');
-          mHdr.className = 'section-hdr';
-          mHdr.textContent = month;
-          main.appendChild(mHdr);
+        const months = Object.keys(grouped);
+        if (!months.includes(selectedHistoryMonth)) {
+          selectedHistoryMonth = months[0];
+        }
 
-          grouped[month].forEach(h => {
-            const card = document.createElement('div');
-            card.className = 'hist-card';
-            card.innerHTML = `<span class="hist-badge ${h.colorClass}">${h.tag}</span><div class="hist-main"><strong>${h.title}</strong> — ${h.detail}<div class="hist-sub">${h.date}</div></div><div class="hist-right">${h.amountStr}</div>`;
-            main.appendChild(card);
-          });
+        // Month Dropdown on Left + Edit Button on Right
+        const mHdr = document.createElement('div');
+        mHdr.className = 'section-hdr';
+        mHdr.style.display = 'flex';
+        mHdr.style.justifyContent = 'space-between';
+        mHdr.style.alignItems = 'center';
+        mHdr.innerHTML = `
+          <select onchange="selectedHistoryMonth = this.value; renderApp();" 
+                  style="background: transparent; color: inherit; border: none; font: inherit; font-weight: 800; letter-spacing: inherit; text-transform: uppercase; cursor: pointer; outline: none; padding: 0;">
+            ${months.map(m => `<option value="${m}" ${m === selectedHistoryMonth ? 'selected' : ''} style="background: #14532d; color: #ffffff;">${m}</option>`).join('')}
+          </select>
+          <button onclick="isEditingHistory = !isEditingHistory; renderApp();" 
+                  style="padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: ${isEditingHistory ? '#16a34a' : 'rgba(255,255,255,0.12)'}; color: #ffffff; font-weight: 700; font-size: 11px; letter-spacing: 0.5px; cursor: pointer;">
+            ${isEditingHistory ? 'DONE' : 'EDIT'}
+          </button>
+        `;
+        main.appendChild(mHdr);
+
+        // Render cards for the selected month
+        grouped[selectedHistoryMonth].forEach(h => {
+          const card = document.createElement('div');
+          card.className = 'hist-card';
+          card.innerHTML = `
+            <span class="hist-badge ${h.colorClass}">${h.tag}</span>
+            <div class="hist-main"><strong>${h.title}</strong> — ${h.detail}<div class="hist-sub">${h.date}</div></div>
+            <div class="hist-right" style="display:flex; align-items:center; gap:8px;">
+              <span>${h.amountStr}</span>
+              ${isEditingHistory ? `<button onclick="deleteHistoryItem(${h.originalIndex})" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 9px; font-size:12px; font-weight:700; cursor:pointer;">✕</button>` : ''}
+            </div>
+          `;
+          main.appendChild(card);
         });
       }
     }
-  }
+  }	
+
+
 
   function openEditWalletModal() {
     const sel = document.getElementById('editWalletSelect');
@@ -857,6 +1153,7 @@ function toggleDivSplit() {
 
   function openFundModal() {
     populateAccountSelect('fundTarget', false);
+    document.getElementById('fundSource').value = 'Salary';
     document.getElementById('fundAmount').value = '';
     document.getElementById('fundNote').value = '';
     document.getElementById('fundModal').classList.add('open');
@@ -864,14 +1161,24 @@ function toggleDivSplit() {
 
   function submitFund() {
     const idx = Number(document.getElementById('fundTarget').value);
+    const source = document.getElementById('fundSource').value;
     const amt = parseFloat(document.getElementById('fundAmount').value) || 0;
     const note = document.getElementById('fundNote').value.trim();
     if (amt <= 0) return alert("Enter a valid amount.");
+
     const acc = accounts[idx];
     acc.balance = Number((Number(acc.balance) + amt).toFixed(2));
-    logTx('ADD FUND', 'hb-green', acc.name, note || 'Added funds', `+${formatMoney(amt, acc.currency)}`);
+
+    if (source === 'Interest') {
+      const phpInterest = acc.currency === 'USD' ? amt * usdRate : amt;
+      interestEarned = Number((interestEarned + phpInterest).toFixed(2));
+    }
+
+    const detailText = note ? `${source} • ${note}` : `Source: ${source}`;
+    logTx('ADD FUND', 'hb-green', acc.name, detailText, `+${formatMoney(amt, acc.currency)}`);
     closeModals(); renderApp();
   }
+
 
   function openTransferModal() {
     populateAccountSelect('transFrom', true);
@@ -1070,44 +1377,148 @@ function toggleDivSplit() {
     } else preview.textContent = ticker ? "New stock ticker (will be added)" : "";
   }
 
-  function submitTrade() {
-    const type = document.getElementById('tradeType').value;
-    const ticker = document.getElementById('tradeTicker').value.trim().toUpperCase();
-    const price = parseFloat(document.getElementById('tradePrice').value) || 0;
-    const qty = parseFloat(document.getElementById('tradeQty').value) || 0;
-    if (!ticker || price <= 0 || qty <= 0) return alert("Please enter valid ticker, price, and quantity.");
+function calculateTradeFees(tradeValue, type) {
+  const commission = tradeValue * 0.0025;      // 0.25% Broker Commission
+  const vat = commission * 0.12;               // 12% VAT on Commission
+  const clearingFee = tradeValue * 0.0001;     // 0.01% Clearing Fee
+  const pseFee = tradeValue * 0.00005;         // 0.005% PSE Transaction Fee
+  const salesTax = (type === 'SELL') ? (tradeValue * 0.006) : 0; // 0.6% Stock Transaction Tax (Sell only)
 
-    saveStockSnapshot();
+  return Number((commission + vat + clearingFee + pseFee + salesTax).toFixed(2));
+}
 
-    let stock = stocks.find(s => s.ticker === ticker);
+function setDivAccountType(accType) {
+  document.getElementById('divAccountType').value = accType;
+  const btnReg = document.getElementById('btnDivRegular');
+  const btnPera = document.getElementById('btnDivPera');
 
-    if (type === 'BUY') {
-      const totalCost = Number((price * qty).toFixed(2));
-      if (totalCost > stockCash) return alert(`Insufficient Remaining Fund (${formatMoney(stockCash, "PHP")}). Transfer funds to Stocks first.`);
-      stockCash = Number((stockCash - totalCost).toFixed(2));
+  if (accType === 'REGULAR') {
+    btnReg.style.background = '#16a34a';
+    btnReg.style.color = '#ffffff';
+    btnReg.style.border = '2px solid #16a34a';
 
-      if (stock) { stock.avgPrice = ((stock.avgPrice * stock.qty) + (price * qty)) / (stock.qty + qty); stock.qty += qty; }
-      else stocks.push({ ticker, avgPrice: price, qty, div: 0, totalDiv: 0 });
-      logTx('BUY STK', 'hb-green', ticker, `Bought ${qty.toLocaleString()} @ ₱${formatPrice(price)}`, `-${formatMoney(totalCost, "PHP")}`);
-    } else if (type === 'SELL') {
-      if (!stock || qty > stock.qty) return alert("Not enough shares to sell!");
-      const proceeds = Number((price * qty).toFixed(2));
-      const pnl = (price - stock.avgPrice) * qty, isGain = pnl >= 0;
-      stock.qty -= qty;
-      stockCash = Number((stockCash + proceeds).toFixed(2));
-      alert(`Sold ${qty} ${ticker} @ ₱${formatPrice(price)}\nProceeds added to Remaining Fund: ${formatMoney(proceeds, "PHP")}\nRealized ${isGain ? "GAIN" : "LOSS"}: ${isGain ? "+" : "-"}${formatMoney(Math.abs(pnl), "PHP")}`);
-      logTx('SELL STK', isGain ? 'hb-green' : 'hb-red', ticker, `Sold ${qty.toLocaleString()} @ ₱${formatPrice(price)}`, `+${formatMoney(proceeds, "PHP")}`);
-    } else if (type === 'DIV') {
-      if (!stock) { stock = { ticker, avgPrice: 0, qty: 0, div: 0, totalDiv: 0 }; stocks.push(stock); }
-      const divAmt = Number((price * qty).toFixed(2));
-      stock.div = divAmt;
-      stock.totalDiv = Number((Number(stock.totalDiv || 0) + divAmt).toFixed(2));
-      stockCash = Number((stockCash + divAmt).toFixed(2));
-      logTx('DIVIDEND', 'hb-blue', ticker, `Div ₱${price} x ${qty.toLocaleString()} shares`, `+${formatMoney(divAmt, "PHP")}`);
-    }
-    closeModals(); renderApp();
+    btnPera.style.background = 'transparent';
+    btnPera.style.color = 'inherit';
+    btnPera.style.border = '1px solid rgba(148, 163, 184, 0.35)';
+  } else {
+    btnPera.style.background = '#16a34a';
+    btnPera.style.color = '#ffffff';
+    btnPera.style.border = '2px solid #16a34a';
+
+    btnReg.style.background = 'transparent';
+    btnReg.style.color = 'inherit';
+    btnReg.style.border = '1px solid rgba(148, 163, 184, 0.35)';
+  }
+  updateTradeSummary();
+}
+
+function updateTradeSummary() {
+  const type = (document.getElementById('tradeType').value || '').toUpperCase();
+  const divGroup = document.getElementById('divAccountGroup');
+  const summaryBox = document.getElementById('stockSummaryBox');
+
+  if (summaryBox) summaryBox.style.display = 'block';
+  if (divGroup) divGroup.style.display = (type === 'DIV') ? 'block' : 'none';
+
+  const price = parseFloat(document.getElementById('tradePrice').value) || 0;
+  const qty = parseFloat(document.getElementById('tradeQty').value) || 0;
+  const gross = Number((price * qty).toFixed(2));
+
+  let fees = 0;
+  let total = 0;
+
+  if (type === 'DIV') {
+    const accType = document.getElementById('divAccountType').value || 'REGULAR';
+    const taxRate = (accType === 'REGULAR') ? 0.10 : 0; // 10% for Regular, 0% for PERA+
+    fees = Number((gross * taxRate).toFixed(2));
+    total = Number((gross - fees).toFixed(2));
+
+    document.getElementById('calcLabelGross').textContent = 'Gross Dividends';
+    document.getElementById('calcLabelFees').textContent = `Fees (${accType === 'REGULAR' ? '10%' : '0%'})`;
+    document.getElementById('calcLabelTotal').textContent = 'Total Net Dividend';
+  } else {
+    fees = (type === 'BUY' || type === 'SELL') ? calculateTradeFees(gross, type) : 0;
+    total = Number((gross + fees).toFixed(2));
+
+    document.getElementById('calcLabelGross').textContent = 'Trade Value';
+    document.getElementById('calcLabelFees').textContent = 'Fees';
+    document.getElementById('calcLabelTotal').textContent = 'Total Price';
   }
 
+  document.getElementById('calcTradeValue').textContent = formatMoney(gross, "PHP");
+  document.getElementById('calcFees').textContent = formatMoney(fees, "PHP");
+  document.getElementById('calcTotalPrice').textContent = formatMoney(total, "PHP");
+}
+
+function submitTrade() {
+  const type = document.getElementById('tradeType').value;
+  const ticker = document.getElementById('tradeTicker').value.trim().toUpperCase();
+  const price = parseFloat(document.getElementById('tradePrice').value) || 0;
+  const qty = parseFloat(document.getElementById('tradeQty').value) || 0;
+  if (!ticker || price <= 0 || qty <= 0) return alert("Please enter valid ticker, price, and quantity.");
+
+  saveStockSnapshot();
+
+  let stock = stocks.find(s => s.ticker === ticker);
+  const tradeValue = Number((price * qty).toFixed(2));
+
+  if (type === 'BUY') {
+    const fees = calculateTradeFees(tradeValue, 'BUY');
+    const totalCost = Number((tradeValue + fees).toFixed(2));
+
+    if (totalCost > stockCash) {
+      return alert(`Insufficient Remaining Fund (${formatMoney(stockCash, "PHP")}). Needed: ${formatMoney(totalCost, "PHP")} (incl. ${formatMoney(fees, "PHP")} fees).`);
+    }
+    stockCash = Number((stockCash - totalCost).toFixed(2));
+
+    if (stock) {
+      stock.avgPrice = ((stock.avgPrice * stock.qty) + totalCost) / (stock.qty + qty);
+      stock.qty += qty;
+    } else {
+      stocks.push({ ticker, avgPrice: totalCost / qty, qty, div: 0, totalDiv: 0 });
+    }
+    logTx('BUY STK', 'hb-green', ticker, `Bought ${qty.toLocaleString()} @ ₱${formatPrice(price)} (Fee: ${formatMoney(fees, "PHP")})`, `-${formatMoney(totalCost, "PHP")}`);
+
+  } else if (type === 'SELL') {
+    if (!stock || qty > stock.qty) return alert("Not enough shares to sell!");
+    const fees = calculateTradeFees(tradeValue, 'SELL');
+    const netProceeds = Number((tradeValue - fees).toFixed(2));
+    const pnl = netProceeds - (stock.avgPrice * qty);
+    const isGain = pnl >= 0;
+
+    stock.qty -= qty;
+    stockCash = Number((stockCash + netProceeds).toFixed(2));
+
+    alert(`Sold ${qty} ${ticker} @ ₱${formatPrice(price)}\nTrade Value: ${formatMoney(tradeValue, "PHP")}\nFees Deducted: -${formatMoney(fees, "PHP")}\nNet Added to Remaining Fund: ${formatMoney(netProceeds, "PHP")}\nRealized ${isGain ? "GAIN" : "LOSS"}: ${isGain ? "+" : "-"}${formatMoney(Math.abs(pnl), "PHP")}`);
+    logTx('SELL STK', isGain ? 'hb-green' : 'hb-red', ticker, `Sold ${qty.toLocaleString()} @ ₱${formatPrice(price)} (Fee: ${formatMoney(fees, "PHP")})`, `+${formatMoney(netProceeds, "PHP")}`);
+
+  } else if (type === 'DIV') {
+    if (!stock) { stock = { ticker, avgPrice: 0, qty: 0, div: 0, totalDiv: 0 }; stocks.push(stock); }
+    const accType = document.getElementById('divAccountType').value || 'REGULAR';
+    const s = (typeof getFeeSettings === 'function') ? getFeeSettings() : { divRegTaxPct: 10, divPeraTaxPct: 0 };
+    const taxPct = (accType === 'REGULAR') ? s.divRegTaxPct : s.divPeraTaxPct;
+    const fees = Number((tradeValue * (taxPct / 100)).toFixed(2));
+    const netDiv = Number((tradeValue - fees).toFixed(2));
+
+    stock.div = netDiv;
+    stock.totalDiv = Number((Number(stock.totalDiv || 0) + netDiv).toFixed(2));
+    stockCash = Number((stockCash + netDiv).toFixed(2));
+
+    const accLabel = (accType === 'REGULAR') ? `Regular, ${taxPct}% Tax` : `PERA+, ${taxPct}% Tax`;
+    logTx('DIVIDEND', 'hb-blue', ticker, `Div ₱${price} x ${qty.toLocaleString()} (${accLabel})`, `+${formatMoney(netDiv, "PHP")}`);
+  }
+
+
+  closeModals();
+  renderApp();
+}
+  function deleteHistoryItem(index) {
+    if (!confirm("Remove this history entry?")) return;
+    historyLog.splice(index, 1);
+    // Make sure 'hist_v7' matches the exact localStorage key in your logTx() function!
+    localStorage.setItem('hist_v7', JSON.stringify(historyLog));
+    renderApp();
+  }
 
   renderApp();
 
@@ -1117,6 +1528,7 @@ function toggleDivSplit() {
     });
   }
 </script>
+<script src="./settings.js"></script>
 </body>
 </html>
 

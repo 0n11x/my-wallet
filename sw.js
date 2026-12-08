@@ -1,5 +1,5 @@
-const CACHE_NAME = 'accounts-app-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'accounts-app-v3';
+const ASSETS = ['./', './index.html', './settings.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
