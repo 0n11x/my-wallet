@@ -89,6 +89,49 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <!-- Future settings buttons can be added right below here! -->
+        <!-- Future settings buttons can be added right below here! -->
+      
+	  <!-- Category Button: Backup & Restore -->
+        <button onclick="toggleBackupPanel()" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:16px; border-radius:16px; border:1px solid rgba(148,163,184,0.3); background:var(--bg-card, #ffffff); color:inherit; font-weight:700; font-size:15px; cursor:pointer; margin-bottom:12px;">
+          <span>💾 Backup & Restore Data</span>
+          <span id="backupPanelArrow">▼</span>
+        </button>
+
+        <!-- Expandable Backup & Restore Panel -->
+        <div id="backupDataPanel" style="display:none; background:var(--bg-card, #ffffff); border:1px solid rgba(148,163,184,0.3); border-radius:16px; padding:16px; margin-bottom:16px;">
+          <div style="font-weight:800; font-size:12px; color:#2563eb; text-transform:uppercase; margin-bottom:8px;">Save or Load Portfolio</div>
+          <p style="font-size:13px; line-height:1.4; margin:0 0 14px 0; opacity:0.85;">
+            Download a backup file of all your wallets, stocks, cards, expenses, and history to your phone, or restore from a previous backup.
+          </p>
+          
+          <div style="display:flex; gap:8px;">
+            <button onclick="exportAppBackup()" style="flex:1; padding:12px; border-radius:12px; border:none; background:#2563eb; color:#ffffff; font-weight:700; font-size:13px; cursor:pointer;">
+              ⬇️ Download Backup
+            </button>
+            <button onclick="document.getElementById('importBackupInput').click()" style="flex:1; padding:12px; border-radius:12px; border:1px solid rgba(148,163,184,0.4); background:transparent; color:inherit; font-weight:700; font-size:13px; cursor:pointer;">
+              ⬆️ Restore Backup
+            </button>
+          </div>
+          <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importAppBackup(event)">
+        </div>
+
+        <!-- Category Button: Reset All Data -->
+        <button onclick="toggleResetPanel()" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:16px; border-radius:16px; border:1px solid rgba(239,68,68,0.4); background:var(--bg-card, #ffffff); color:#ef4444; font-weight:700; font-size:15px; cursor:pointer; margin-bottom:12px;">
+          <span>⚠️ Reset All Data (Start from Zero)</span>
+          <span id="resetPanelArrow">▼</span>
+        </button>
+
+        <!-- Expandable Reset Confirmation Panel -->
+        <div id="resetDataPanel" style="display:none; background:var(--bg-card, #ffffff); border:1px solid rgba(239,68,68,0.4); border-radius:16px; padding:16px; margin-bottom:16px;">
+          <div style="font-weight:800; font-size:12px; color:#ef4444; text-transform:uppercase; margin-bottom:8px;">Danger Zone</div>
+          <p style="font-size:13px; line-height:1.4; margin:0 0 14px 0; opacity:0.85;">
+            This will permanently delete <strong>all wallets, stocks, cards/debts, expenses, and transaction history</strong> so you can start again from zero. Your fee settings will be kept.
+          </p>
+          <button onclick="executeFullAppReset()" style="width:100%; padding:12px; border-radius:12px; border:none; background:#ef4444; color:#ffffff; font-weight:700; font-size:14px; cursor:pointer;">
+            🗑️ Delete Everything & Start From Zero
+          </button>
+        </div>
+
 
       </div>
     </div>
@@ -212,3 +255,114 @@ function updateTradeSummary() {
   document.getElementById('calcFees').textContent = formatMoney(fees, "PHP");
   document.getElementById('calcTotalPrice').textContent = formatMoney(total, "PHP");
 }
+
+// 4. Reset All App Data Functions
+function toggleResetPanel() {
+  const panel = document.getElementById('resetDataPanel');
+  const arrow = document.getElementById('resetPanelArrow');
+  const isHidden = panel.style.display === 'none';
+  panel.style.display = isHidden ? 'block' : 'none';
+  arrow.textContent = isHidden ? '▲' : '▼';
+}
+
+function executeFullAppReset() {
+  const firstConfirm = confirm(
+    "⚠️ WARNING: This will permanently delete ALL your wallets, stocks, cards/debts, expenses, and transaction history.\n\nAre you sure you want to start from zero?"
+  );
+  if (!firstConfirm) return;
+
+  // 1. Clear all global arrays & variables in memory so nothing is left
+  if (typeof wallets !== 'undefined') wallets.length = 0;
+  if (typeof accounts !== 'undefined') accounts.length = 0;
+  if (typeof stocks !== 'undefined') stocks.length = 0;
+  if (typeof savedStocks !== 'undefined') savedStocks.length = 0;
+  if (typeof cards !== 'undefined') cards.length = 0;
+  if (typeof debts !== 'undefined') debts.length = 0;
+  if (typeof expenses !== 'undefined') expenses.length = 0;
+  if (typeof history !== 'undefined') history.length = 0;
+  if (typeof transactions !== 'undefined') transactions.length = 0;
+  if (typeof txHistory !== 'undefined') txHistory.length = 0;
+  if (typeof stockSnapshots !== 'undefined') stockSnapshots.length = 0;
+
+  // Reset stock cash / remaining fund to 0
+  if (typeof stockCash !== 'undefined') stockCash = 0;
+
+  // 2. Call renderApp() FIRST so your main script saves the empty arrays ([])
+  // This stops your app from recreating default wallets on reload!
+  if (typeof renderApp === 'function') {
+    renderApp();
+  }
+
+  // 3. Close Settings and alert the user
+  closeSettingsScreen();
+  alert("All wallets, stocks, cards, expenses, and history have been deleted. Starting fresh from zero!");
+}
+
+// 5. Backup & Restore Functions
+function toggleBackupPanel() {
+  const panel = document.getElementById('backupDataPanel');
+  const arrow = document.getElementById('backupPanelArrow');
+  const isHidden = panel.style.display === 'none';
+  panel.style.display = isHidden ? 'block' : 'none';
+  arrow.textContent = isHidden ? '▲' : '▼';
+}
+
+function exportAppBackup() {
+  try {
+    // Collect everything saved in localStorage
+    const backupData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      backupData[key] = localStorage.getItem(key);
+    }
+
+    const jsonString = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    // Create a dated filename like portfolio-backup-2026-12-13.json
+    const today = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `portfolio-backup-${today}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert("Failed to create backup file: " + err.message);
+  }
+}
+
+function importAppBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!confirm("⚠️ Restoring a backup will overwrite your current data on this device. Continue?")) {
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      if (typeof importedData !== 'object' || importedData === null) {
+        throw new Error("Invalid backup file format.");
+      }
+
+      // Restore all keys into localStorage
+      localStorage.clear();
+      Object.keys(importedData).forEach(key => {
+        localStorage.setItem(key, importedData[key]);
+      });
+
+      alert("✅ Backup restored successfully! Reloading your dashboard...");
+      location.reload();
+    } catch (err) {
+      alert("❌ Could not restore backup. Please make sure you selected a valid .json backup file.");
+    }
+  };
+  reader.readAsText(file);
+}
+

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'accounts-app-v3';
+const CACHE_NAME = 'accounts-app-v4';
 const ASSETS = ['./', './index.html', './settings.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
